@@ -1,26 +1,189 @@
 @import "tailwindcss";
 
+/* ── Zarathustra ──────────────────────────────────────────────── */
+@font-face {
+  font-family: "Zarathustra";
+  src: url("/font/zarathustra-v01.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Phantom Sans ─────────────────────────────────────────────── */
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-Thin.ttf") format("truetype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-Book.ttf") format("truetype");
+  font-weight: 350;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-BookItalic.ttf") format("truetype");
+  font-weight: 350;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-MedItalic.ttf") format("truetype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-Semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-SemboldItalic.ttf") format("truetype");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("/font/PhantomSans0.8-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ── Design tokens ────────────────────────────────────────────── */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #17171d;
+  --red: #ec3750;
+  --orange: #ff8c37;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-red: #ec3750;
+  --color-orange: #ff8c37;
+  --font-phantom: "Phantom Sans", system-ui, sans-serif;
+  --font-zarathustra: "Zarathustra", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Base ─────────────────────────────────────────────────────── */
+body {
+  background: #ffffff;
+  color: var(--foreground);
+  font-family: "Phantom Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ── Mobile section padding ──────────────────────────────────── */
+/* clamp(24px, 14.29%, …) produces ~54px at 375px viewport — too much.
+   Override to a tight 16px on mobile for all padded sections. */
+@media (max-width: 767px) {
+  .section-padded {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── Mobile line-break helpers ───────────────────────────────── */
+@media (max-width: 767px) {
+  .video-headline-break { display: block; }
+}
+
+/* ── Mobile wave fix ─────────────────────────────────────────── */
+/* Wave SVGs are designed for a 1920px canvas; on mobile they show
+   24 tiny compressed peaks. Fix: widen the SVG element to 300% of
+   the container (so the path stretches to 3× peak width), shift it
+   left by 100% to centre the visible portion, then clip.
+   Using element width — not CSS scaleX — so vectorEffect="non-scaling-stroke"
+   keeps the thin stroke at its intended pixel weight. */
+@media (max-width: 767px) {
+  .wave-container {
+    overflow: hidden !important;
+  }
+  .wave-container svg {
+    width: 300% !important;
+    margin-left: -100% !important;
+  }
+}
+
+/* ── Utilities ────────────────────────────────────────────────── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Keep legacy class name working too */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
