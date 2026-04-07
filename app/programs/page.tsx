@@ -1,0 +1,393 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import { Navbar } from "../../components/Navbar";
+import { assets } from "../../components/assets";
+import type { AirtableProgram } from "../api/programs/route";
+import type { ProgramFormat, ProjectType } from "../../lib/site-programs";
+import { PROJECT_TYPE_OPTIONS, formatInPersonDate } from "../../lib/site-programs";
+
+// Parse YYYY-MM-DD as local calendar date (no timezone shift)
+function parseLocalDate(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+// ── Program card — matches Figma design ──────────────────────────────────────
+function ProgramCard({ program }: { program: AirtableProgram }) {
+  const now = new Date();
+  const isEnded = parseLocalDate(program.endDate) < now;
+  const isDraft = parseLocalDate(program.startDate) > now;
+
+  const s = program.site;
+  const bgColor = s?.bgColor ?? "#ffffff";
+  const textColor = s?.textColor ?? "#17171d";
+  const accentColor = s?.accentColor ?? "#ec3750";
+  const logoUrl = s?.logoUrl ?? null;
+  const logoSize = s?.logoSize ?? 48;
+  const bgImageUrl = s?.bgType === "image" ? (s?.bgImageUrl ?? null) : null;
+  const buttonText = isEnded ? "See the site →" : "Start now →";
+  const buttonColor = s?.buttonColor ?? "#ec3750";
+  const buttonTextColor = s?.buttonTextColor ?? "#ffffff";
+  const buttonRadius = s?.buttonBorderRadius ?? 44;
+  const buttonBorderWidth = s?.buttonBorderWidth ?? 0;
+  const buttonBorderColor = s?.buttonBorderColor ?? "#17171d";
+  const slackChannel = s?.slackChannel ?? null;
+  const slackUrl = s?.slackUrl ?? (slackChannel ? `https://hackclub.slack.com/channels/${slackChannel.replace(/^#/, "")}` : null);
+  const projectTypes = s?.projectTypes ?? [];
+  const format = s?.format ?? null;
+  const description = s?.description ?? null;
+
+  const badgeLabel = isDraft ? "Coming soon" : isEnded ? "Ended" : `Ends ${parseLocalDate(program.endDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+  const badgeEnded = isEnded || isDraft;
+
+  // Italic metadata lines
+  const metaLines: string[] = [];
+  const inPersonStr = formatInPersonDate(s?.inPersonStart ?? null, s?.inPersonEnd ?? null, s?.inPersonLocation ?? null);
+  if ((format === "In-Person Only" || format === "Both") && inPersonStr)
+    metaLines.push(`In-person: ${inPersonStr}`);
+  if (format === "Online Only") metaLines.push("Online-only");
+  if (format === "Both" && !inPersonStr) metaLines.push("In-person & online");
+  if (projectTypes.length > 0) metaLines.push(projectTypes.length === PROJECT_TYPE_OPTIONS.length ? "Project type: Any" : `Project types: ${projectTypes.join(", ")}`);
+  const additionalRequirements = s?.additionalRequirements ?? null;
+  if (additionalRequirements) metaLines.push(additionalRequirements);
+
+  return (
+    <div style={{ position: "relative" }}>
+      <div
+        style={{
+          position: "relative",
+          background: bgImageUrl ? "transparent" : bgColor,
+          borderRadius: 16,
+          boxShadow: "2px 4px 6px rgba(0,0,0,0.25)",
+          overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          padding: "28px 32px 16px",
+          minHeight: 260,
+          height: "100%",
+          boxSizing: "border-box",
+        }}
+      >
+        {/* Background image */}
+        {bgImageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={bgImageUrl} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
+        )}
+
+        {/* Logo or title */}
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoUrl} alt={program.name} style={{ height: logoSize, width: "auto", maxWidth: "100%", objectFit: "contain", marginBottom: 12, position: "relative", zIndex: 1, alignSelf: "center" }} />
+        ) : (
+          <h2 style={{ position: "relative", zIndex: 1, fontFamily: "'Zarathustra', serif", fontSize: "clamp(28px, 3vw, 40px)", fontWeight: "normal", color: textColor, margin: "0 0 8px", lineHeight: 1, textAlign: "center", width: "100%" }}>
+            {program.name}
+          </h2>
+        )}
+
+        {/* Description */}
+        {description && (
+          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)", color: textColor, opacity: 0.9, margin: "0 0 4px", lineHeight: 1.2 }}>
+            {description}
+          </p>
+        )}
+
+        {/* Italic metadata */}
+        {metaLines.length > 0 && (
+          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontStyle: "italic", fontSize: "clamp(15px, 1.6vw, 20px)", color: textColor, opacity: 0.55, margin: "0 0 4px", lineHeight: 1.2 }}>
+            {metaLines.map((line, i) => (
+              <span key={i}>{line}{i < metaLines.length - 1 && <br />}</span>
+            ))}
+          </p>
+        )}
+
+        {/* Spacer — min 12px, grows to push button toward bottom */}
+        <div style={{ flex: "1 0 12px" }} />
+
+        {/* CTA button */}
+        {program.websiteUrl && (
+          <a
+            href={program.websiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ position: "relative", zIndex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", paddingTop: 6, paddingBottom: 6, paddingLeft: 20, paddingRight: 20, background: buttonColor, borderRadius: buttonRadius, border: `${buttonBorderWidth}px solid ${buttonBorderColor}`, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontWeight: "bold", fontSize: "clamp(15px, 1.6vw, 20px)", color: buttonTextColor, textDecoration: "none", whiteSpace: "nowrap", marginBottom: slackChannel ? 6 : 0 }}
+            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+          >
+            {buttonText}
+          </a>
+        )}
+
+        {/* Slack channel */}
+        {slackChannel && (
+          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontStyle: "italic", fontSize: "clamp(13px, 1.2vw, 16px)", color: textColor, margin: 0, lineHeight: 1.2, paddingRight: 110 }}>
+            Join the discussion in{" "}
+            <a href={slackUrl ?? "#"} target="_blank" rel="noopener noreferrer" style={{ color: accentColor, textDecoration: "none", display: "inline-block", whiteSpace: "nowrap" }}>
+              #{slackChannel.replace(/^#/, "")}
+            </a>
+          </p>
+        )}
+
+        {/* Badge */}
+        <div style={{ position: "absolute", bottom: 0, right: 0, height: 36, width: 130, background: badgeEnded ? "#e0e6ed" : "#ec3750", borderTopLeftRadius: 8, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontWeight: "bold", fontSize: "clamp(13px, 1.2vw, 16px)", color: badgeEnded ? "#17171d" : "#ffffff", whiteSpace: "nowrap" }}>
+            {badgeLabel}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Loading skeleton ──────────────────────────────────────────────────────────
+function CardSkeleton() {
+  return <div style={{ borderRadius: 16, background: "#f0f0f0", minHeight: 260, animation: "pulse 1.5s ease-in-out infinite" }} />;
+}
+
+// ── Chevron icon ──────────────────────────────────────────────────────────────
+function Chevron({ color = "#17171d" }: { color?: string }) {
+  return (
+    <svg width="14" height="8" viewBox="0 0 14 8" fill="none" style={{ flexShrink: 0 }}>
+      <path d="M1 1l6 6 6-6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// ── Generic pill dropdown ─────────────────────────────────────────────────────
+function PillDropdown({ label, active, onClear, children }: { label: string; active: boolean; onClear: () => void; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    function onClickOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  return (
+    <div ref={ref} style={{ position: "relative", display: "inline-block" }}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        style={{
+          display: "inline-flex", alignItems: "center", gap: 8, height: 40, paddingLeft: active ? 8 : 16, paddingRight: 16,
+          borderRadius: 9999, border: "2.5px solid #ec3750",
+          background: "transparent",
+          fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)",
+          color: active ? "#ec3750" : "#17171d", cursor: "pointer", whiteSpace: "nowrap", outline: "none",
+        }}
+      >
+        {active && (
+          <span
+            onClick={(e) => { e.stopPropagation(); onClear(); }}
+            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: "50%", background: "#ec3750", fontSize: 16, lineHeight: 1, cursor: "pointer", color: "#fff", fontWeight: "bold" }}
+          >
+            ×
+          </span>
+        )}
+        {label}
+        <Chevron color={active ? "#ec3750" : "#17171d"} />
+      </button>
+      {open && (
+        <div style={{ position: "absolute", top: "calc(100% + 8px)", left: 0, background: "#fff", border: "3px solid #ec3750", borderRadius: 16, padding: "12px 16px", display: "flex", flexDirection: "column", gap: 10, zIndex: 100, minWidth: 220, boxShadow: "0 4px 16px rgba(0,0,0,0.12)" }}>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CheckItem({ label, checked, onToggle }: { label: string; checked: boolean; onToggle: () => void }) {
+  return (
+    <label onClick={onToggle} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#17171d", userSelect: "none" }}>
+      <span style={{ width: 20, height: 20, borderRadius: 6, border: "2.5px solid #ec3750", background: checked ? "#ec3750" : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}>
+        {checked && <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+      </span>
+      {label}
+    </label>
+  );
+}
+
+type StatusOption = "ongoing" | "ended" | "draft";
+const STATUS_LABELS: Record<StatusOption, string> = { ongoing: "Ongoing", ended: "Ended", draft: "Draft" };
+type SortOption = "deadline-asc" | "deadline-desc" | "az" | "za";
+const SORT_LABELS: Record<SortOption, string> = { "deadline-asc": "Earliest deadline", "deadline-desc": "Latest deadline", az: "A → Z", za: "Z → A" };
+const FORMAT_OPTIONS: ProgramFormat[] = ["In-Person Only", "Online Only", "Both"];
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+export default function ProgramsPage() {
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortOption>("deadline-asc");
+  const [statusFilter, setStatusFilter] = useState<Set<StatusOption>>(new Set(["ongoing"]));
+  const [formatFilter, setFormatFilter] = useState<Set<ProgramFormat>>(new Set());
+  const [typeFilter, setTypeFilter] = useState<Set<ProjectType>>(new Set());
+  const [programs, setPrograms] = useState<AirtableProgram[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const sortRef = useRef<HTMLDivElement>(null);
+  const [sortOpen, setSortOpen] = useState(false);
+
+  useEffect(() => {
+    function onClickOutside(e: MouseEvent) {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) setSortOpen(false);
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/programs").then((r) => r.json()).then((data) => {
+      if (Array.isArray(data)) setPrograms(data);
+      else setError(data.error ?? "Failed to load programs");
+    }).catch(() => setError("Network error — could not load programs"));
+  }, []);
+
+  const filtered = (programs ?? []).filter((p) => {
+    const q = search.toLowerCase();
+    const matchesSearch = !q
+      || p.name.toLowerCase().includes(q)
+      || (p.site?.description ?? "").toLowerCase().includes(q)
+      || (p.site?.inPersonLocation ?? "").toLowerCase().includes(q);
+    if (!matchesSearch) return false;
+    const now = new Date();
+    const started = parseLocalDate(p.startDate) <= now;
+    const ended = parseLocalDate(p.endDate) < now;
+    const programStatus: StatusOption = !started ? "draft" : ended ? "ended" : "ongoing";
+    if (statusFilter.size > 0 && !statusFilter.has(programStatus)) return false;
+    if (formatFilter.size > 0) {
+      const pFormat = p.site?.format ?? null;
+      if (!pFormat || !formatFilter.has(pFormat)) return false;
+    }
+    if (typeFilter.size > 0) {
+      const pTypes = p.site?.projectTypes ?? [];
+      if (!([...typeFilter].some((t) => pTypes.includes(t)))) return false;
+    }
+    return true;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    if (sort === "deadline-asc") return parseLocalDate(a.endDate).getTime() - parseLocalDate(b.endDate).getTime();
+    if (sort === "deadline-desc") return parseLocalDate(b.endDate).getTime() - parseLocalDate(a.endDate).getTime();
+    if (sort === "az") return a.name.localeCompare(b.name);
+    return b.name.localeCompare(a.name);
+  });
+
+  function toggleStatus(s: StatusOption) { setStatusFilter((prev) => { const n = new Set(prev); n.has(s) ? n.delete(s) : n.add(s); return n; }); }
+  function toggleFormat(f: ProgramFormat) { setFormatFilter((prev) => { const n = new Set(prev); n.has(f) ? n.delete(f) : n.add(f); return n; }); }
+  function toggleType(t: ProjectType) { setTypeFilter((prev) => { const n = new Set(prev); n.has(t) ? n.delete(t) : n.add(t); return n; }); }
+
+  const statusLabel = statusFilter.size === 0 ? "Status" : `Status | ${(["ongoing", "ended", "draft"] as StatusOption[]).filter((s) => statusFilter.has(s)).map((s) => STATUS_LABELS[s]).join(", ")}`;
+  const formatLabel = formatFilter.size === 0 ? "Format" : `Format | ${[...formatFilter].join(", ")}`;
+  const typeLabel = typeFilter.size === 0 ? "Project type" : `Type | ${[...typeFilter].join(", ")}`;
+
+  return (
+    <main style={{ position: "relative", background: "#ffffff", minHeight: "100vh", overflow: "hidden" }}>
+      <style>{`
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        @media (max-width: 700px) { .programs-grid { grid-template-columns: 1fr !important; } }
+        input[data-programs-search]::placeholder { opacity: 0.5; }
+        input[data-programs-search] { outline: none; }
+      `}</style>
+
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(236,55,80,0.18) 0%, rgba(236,55,80,0.04) 20%, rgba(255,255,255,0) 40%)", pointerEvents: "none", zIndex: 0 }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={assets.bgFade} alt="" style={{ position: "absolute", top: -12, left: -1, width: "101%", height: "auto", opacity: 0.55, pointerEvents: "none", zIndex: 0, transform: "scaleY(-1)" }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={assets.magazineBg} alt="" style={{ position: "absolute", top: -200, left: 0, width: "100%", height: "auto", transform: "scaleY(-1)", opacity: 0.15, pointerEvents: "none", zIndex: 0 }} />
+
+      <div style={{ position: "relative", zIndex: 50 }}><Navbar /></div>
+
+      <div style={{ position: "relative", zIndex: 10, paddingTop: "clamp(100px, 14vh, 140px)", paddingBottom: 80, paddingLeft: "clamp(24px, 14.29%, 220px)", paddingRight: "clamp(24px, 14.29%, 220px)" }}>
+        <h1 style={{ fontFamily: "'Zarathustra', serif", fontSize: "clamp(32px, 4.5vw, 60px)", fontWeight: "normal", lineHeight: 0.92, color: "#17171d", textAlign: "center", margin: "40px 0 16px" }}>
+          Programs @ Hack Club
+        </h1>
+        <div style={{ textAlign: "center", marginBottom: 40 }}>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.6vw, 22px)", color: "#17171d", margin: "0 0 4px" }}>
+            Every event below is free and open to any teen, over the world. Yes, you can go!
+          </p>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.6vw, 22px)", color: "#17171d", margin: 0 }}>
+            (Check out our program documentary videos{" "}
+            <a href="#" style={{ color: "#ec3750", textDecoration: "none" }}>on Youtube→</a>)
+          </p>
+        </div>
+
+        {/* Search */}
+        <div style={{ background: "#fff", borderRadius: 9999, height: 64, border: "2.5px solid #e0e6ed", display: "flex", alignItems: "center", paddingLeft: 28, paddingRight: 28, marginBottom: 20 }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17171d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.4, marginRight: 12 }}>
+            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input data-programs-search type="text" placeholder="Search for your next adventure..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ flex: 1, background: "transparent", border: "none", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 22px)", color: "#17171d" }} />
+        </div>
+
+        {/* Filters */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 32, alignItems: "center" }}>
+          {/* Sort dropdown */}
+          <div ref={sortRef} style={{ position: "relative", display: "inline-block" }}>
+            <button
+              onClick={() => setSortOpen((o) => !o)}
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 40, paddingLeft: 16, paddingRight: 16, borderRadius: 9999, border: "2.5px solid #ec3750", background: "#ec3750", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#fff", cursor: "pointer", whiteSpace: "nowrap", outline: "none" }}
+            >
+              Sort by | {SORT_LABELS[sort]}
+              <Chevron color="#fff" />
+            </button>
+            {sortOpen && (
+              <div style={{ position: "absolute", top: "calc(100% + 8px)", left: 0, background: "#fff", border: "3px solid #ec3750", borderRadius: 16, padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8, zIndex: 100, minWidth: 220, boxShadow: "0 4px 16px rgba(0,0,0,0.12)" }}>
+                {(Object.keys(SORT_LABELS) as SortOption[]).map((k) => (
+                  <button key={k} onClick={() => { setSort(k); setSortOpen(false); }} style={{ background: sort === k ? "#ec3750" : "transparent", border: "none", borderRadius: 8, padding: "8px 12px", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: sort === k ? "#fff" : "#17171d", cursor: "pointer", textAlign: "left" }}>
+                    {SORT_LABELS[k]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Status */}
+          <PillDropdown label={statusLabel} active={statusFilter.size > 0} onClear={() => setStatusFilter(new Set())}>
+            {(["ongoing", "ended", "draft"] as StatusOption[]).map((s) => (
+              <CheckItem key={s} label={STATUS_LABELS[s]} checked={statusFilter.has(s)} onToggle={() => toggleStatus(s)} />
+            ))}
+          </PillDropdown>
+
+          {/* Format */}
+          <PillDropdown label={formatLabel} active={formatFilter.size > 0} onClear={() => setFormatFilter(new Set())}>
+            {FORMAT_OPTIONS.map((f) => (
+              <CheckItem key={f} label={f} checked={formatFilter.has(f)} onToggle={() => toggleFormat(f)} />
+            ))}
+          </PillDropdown>
+
+          {/* Project type */}
+          <PillDropdown label={typeLabel} active={typeFilter.size > 0} onClear={() => setTypeFilter(new Set())}>
+            {PROJECT_TYPE_OPTIONS.map((t) => (
+              <CheckItem key={t} label={t} checked={typeFilter.has(t)} onToggle={() => toggleType(t)} />
+            ))}
+          </PillDropdown>
+        </div>
+
+        {error && <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", color: "#ec3750", fontSize: 16, textAlign: "center", marginBottom: 32 }}>{error}</p>}
+
+        <div className="programs-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 28 }}>
+          {programs === null
+            ? Array.from({ length: 4 }).map((_, i) => <CardSkeleton key={i} />)
+            : sorted.map((p) => <ProgramCard key={p.id} program={p} />)}
+        </div>
+
+        {programs !== null && sorted.length === 0 && (
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#17171d", opacity: 0.5, textAlign: "center", marginTop: 40 }}>
+            No programs found{search ? ` matching "${search}"` : ""}.
+          </p>
+        )}
+
+        {/* Footer */}
+        <div style={{ marginTop: 80, display: "flex", flexDirection: "column", gap: 8, textAlign: "center" }}>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#17171d", opacity: 0.55, margin: 0 }}>
+            Looking for more? Our community plans and ideates in the{" "}<a href="https://slack.hackclub.com" target="_blank" rel="noopener noreferrer" style={{ color: "#ec3750", textDecoration: "none" }}>Slack</a>, where new events are being announced all the time.
+          </p>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#17171d", opacity: 0.55, margin: 0 }}>
+            Trying to edit an event?{" "}
+            <a href="/programs/edit" style={{ color: "#ec3750", textDecoration: "none" }}>Find that here.</a>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
