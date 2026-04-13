@@ -1,75 +1,16 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { assets } from "./assets";
+import type { AirtableProject } from "../app/api/projects/route";
 
-const projectCards = [
-  {
-    username: "Candy",
-    age: 14,
-    country: "Malaysia",
-    projectName: "Royally Unemployed",
-    timeAgo: "yesterday",
-    event: "Hack Club Overglade",
-    hearts: 15,
-    comments: 5,
-  },
-  {
-    username: "Aryan",
-    age: 16,
-    country: "India",
-    projectName: "Pixel Forge",
-    timeAgo: "2 days ago",
-    event: "Hack Club Arcade",
-    hearts: 24,
-    comments: 8,
-  },
-  {
-    username: "Sofia",
-    age: 15,
-    country: "Brazil",
-    projectName: "Tide Runner",
-    timeAgo: "3 days ago",
-    event: "Hack Club Sprig Jam",
-    hearts: 31,
-    comments: 12,
-  },
-  {
-    username: "Lena",
-    age: 17,
-    country: "Germany",
-    projectName: "Echo Valley",
-    timeAgo: "last week",
-    event: "Hack Club Blot",
-    hearts: 18,
-    comments: 6,
-  },
-  {
-    username: "Marcus",
-    age: 15,
-    country: "Canada",
-    projectName: "NovaDrift",
-    timeAgo: "last week",
-    event: "Hack Club Overglade",
-    hearts: 42,
-    comments: 14,
-  },
-];
-
-function ProjectCard({
-  username,
-  age,
-  country,
-  projectName,
-  timeAgo,
-  event,
-  hearts,
-  comments,
-}: (typeof projectCards)[0]) {
+function ProjectCard({ project }: { project: AirtableProject }) {
+  const { projectName, person, age, country, imageUrl, programName, playableUrl, codeUrl } = project;
   return (
     <div
       style={{
         flexShrink: 0,
-        width: 240,
+        width: 290,
         borderRadius: 16,
         overflow: "hidden",
         background: "#ffffff",
@@ -79,75 +20,97 @@ function ProjectCard({
       }}
     >
       {/* Project screenshot */}
-      <div style={{ width: "100%", height: 190, overflow: "hidden", flexShrink: 0 }}>
+      <div style={{ width: "100%", height: 200, overflow: "hidden", flexShrink: 0, background: "#e0e6ed" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={assets.projectCardPhoto}
+          src={imageUrl ?? assets.projectCardPhoto}
           alt={projectName}
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
       </div>
 
       {/* Card body */}
-      <div style={{ padding: "16px 18px 18px", flex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
-        {/* Description text */}
+      <div style={{ padding: "16px 18px 18px", flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
         <p
           style={{
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
-            fontSize: "clamp(15px, 1.6vw, 20px)",
+            fontSize: 20,
             color: "#17171d",
             margin: 0,
             lineHeight: 1.2,
             flex: 1,
           }}
         >
-          <strong>{username}</strong> ({age}) from {country} made{" "}
-          <strong>{projectName}</strong> {timeAgo}, a game for {event}.
+          <strong>{person}</strong>{age ? ` (${age})` : ""}{country ? ` from ${country}` : ""} made{" "}
+          <strong>{projectName}</strong>{programName ? ` for Hack Club ${programName}` : ""}.
         </p>
-
-        {/* Stats row */}
-        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontFamily: "'Phantom Sans', system-ui, sans-serif",
-              fontSize: "clamp(15px, 1.6vw, 20px)",
-              color: "#555",
-            }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ec3750" strokeWidth="2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-            {hearts}
-          </span>
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontFamily: "'Phantom Sans', system-ui, sans-serif",
-              fontSize: "clamp(15px, 1.6vw, 20px)",
-              color: "#555",
-            }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-            {comments}
-          </span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {playableUrl && (
+            <a
+              href={playableUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                fontSize: 14,
+                color: "#ec3750",
+                textDecoration: "underline",
+                fontFamily: "'Phantom Sans', system-ui, sans-serif",
+              }}
+            >
+              Try it out
+            </a>
+          )}
+          {codeUrl && (
+            <a
+              href={codeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                fontSize: 13,
+                color: "#17171d",
+                textDecoration: "none",
+                opacity: 0.5,
+                fontFamily: "'Phantom Sans', system-ui, sans-serif",
+                textAlign: "center",
+              }}
+            >
+              See source code
+            </a>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
+const MIN_CARDS = 15;
+
 export function ProjectsSection() {
+  const [projects, setProjects] = useState<AirtableProject[]>([]);
+
+  useEffect(() => {
+    fetch("/api/projects")
+      .then((r) => r.json())
+      .then((data: AirtableProject[]) => {
+        if (!Array.isArray(data) || data.length === 0) return;
+        // Repeat until we have at least MIN_CARDS entries
+        const repeated: AirtableProject[] = [];
+        while (repeated.length < MIN_CARDS) repeated.push(...data);
+        setProjects(repeated);
+      })
+      .catch(() => {/* silently ignore */});
+  }, []);
+
+  // Carousel needs 3× repetition for seamless loop
+  const carouselItems = projects.length > 0
+    ? [...projects, ...projects, ...projects]
+    : [];
+
   return (
     <section
       style={{
         position: "relative",
+        zIndex: 1,
         background: "#f9fafc",
         paddingTop: 80,
         paddingBottom: 100,
@@ -164,10 +127,6 @@ export function ProjectsSection() {
       </div>
 
       {/* Creature overlay — 3.5 waves wide, front of everything including hero wave and images */}
-      <div style={{ position: "absolute", right: 0, top: -500, width: "calc(3.5 * 100vw / 12)", pointerEvents: "none", zIndex: 100 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={assets.creatureOverlay} alt="" style={{ width: "100%", height: "auto", display: "block" }} />
-      </div>
 
       {/* Headline */}
       <div
@@ -184,7 +143,7 @@ export function ProjectsSection() {
         <h2
           style={{
             fontFamily: "'Zarathustra', Georgia, serif",
-            fontSize: "clamp(26px, 3.2vw, 44px)",
+            fontSize: 40,
             lineHeight: 1,
             color: "#17171d",
             margin: 0,
@@ -196,7 +155,7 @@ export function ProjectsSection() {
         <h2
           style={{
             fontFamily: "'Zarathustra', Georgia, serif",
-            fontSize: "clamp(26px, 3.2vw, 44px)",
+            fontSize: 40,
             lineHeight: 1,
             margin: 0,
             fontWeight: "normal",
@@ -226,7 +185,7 @@ export function ProjectsSection() {
         <p
           style={{
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
-            fontSize: "clamp(15px, 1.6vw, 20px)",
+            fontSize: 20,
             color: "#17171d",
             lineHeight: 1.2,
             margin: 0,
@@ -253,22 +212,21 @@ export function ProjectsSection() {
             width: "max-content",
           }}
         >
-          {/* 3× the cards for seamless loop */}
-          {[...projectCards, ...projectCards, ...projectCards].map((card, i) => (
-            <ProjectCard key={i} {...card} />
+          {carouselItems.map((project, i) => (
+            <ProjectCard key={`${project.id}-${i}`} project={project} />
           ))}
         </div>
 
         <style>{`
           .carousel-track {
-            animation: carousel-scroll 55s linear infinite;
+            animation: carousel-scroll ${projects.length > 0 ? projects.length * 7 : 90}s linear infinite;
           }
           .carousel-track:hover {
             animation-play-state: paused;
           }
           @keyframes carousel-scroll {
             from { transform: translateX(0); }
-            to { transform: translateX(-${5 * (300 + 20)}px); }
+            to { transform: translateX(-${projects.length > 0 ? projects.length * (290 + 20) : 1600}px); }
           }
         `}</style>
       </div>
@@ -285,7 +243,9 @@ export function ProjectsSection() {
         }}
       >
         <a
-          href="#"
+          href="https://magazine.hackclub.com"
+          target="_blank"
+          rel="noopener noreferrer"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -297,16 +257,34 @@ export function ProjectsSection() {
             paddingLeft: 32,
             paddingRight: 32,
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
-            fontSize: "clamp(15px, 1.5vw, 20px)",
+            fontSize: 20,
             fontWeight: "normal",
             textDecoration: "none",
             whiteSpace: "nowrap",
             cursor: "pointer",
           }}
+          className="cta-btn"
         >
-          Explore projects &amp; guides →
+          See more projects in the 2025 magazine <span className="btn-arrow">→</span>
         </a>
       </div>
+
+      {/* Creature2 — left side, centered on wave */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={assets.creature2}
+        alt=""
+        style={{
+          position: "absolute",
+          left: 0,
+          bottom: -18,
+          width: "calc(560 / 1920 * 100vw)",
+          height: "auto",
+          transform: "translateY(calc(85%))",
+          zIndex: 15,
+          pointerEvents: "none",
+        }}
+      />
 
       {/* Downward wave — matches HeroSection wave height/amplitude */}
       <div
