@@ -5,6 +5,7 @@ import { assets } from "./assets";
 
 function EmailSignup() {
   const [email, setEmail] = useState("");
+  const [focused, setFocused] = useState(false);
 
   return (
     <div
@@ -16,7 +17,8 @@ function EmailSignup() {
         borderRadius: 9999,
         width: "min(616px, calc(100vw - 48px))",
         height: 54,
-        boxShadow: "none",
+        boxShadow: focused ? "0 0 0 3px rgba(236,55,80,0.25)" : "none",
+        transition: "box-shadow 0.2s ease",
       }}
     >
       <style>{`
@@ -25,9 +27,11 @@ function EmailSignup() {
       <input
         id="ready-email-input"
         type="email"
-        placeholder="email@email.email"
+        placeholder="orpheus@email.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         style={{
           flex: 1,
           background: "transparent",
@@ -59,7 +63,10 @@ function EmailSignup() {
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
+          transition: "background 0.1s ease, color 0.1s ease",
         }}
+        onMouseEnter={(e) => { e.currentTarget.style.background = "#ec3750"; e.currentTarget.style.color = "#ffffff"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.background = "#ffffff"; e.currentTarget.style.color = "#17171d"; }}
       >
         Join!
       </button>
@@ -126,7 +133,7 @@ export function ReadySection() {
         {/* "Explore current programs" button */}
         <a
           href="#"
-          className="cta-btn"
+          className="cta-btn dark-btn"
           style={{
             display: "inline-flex",
             alignItems: "center",

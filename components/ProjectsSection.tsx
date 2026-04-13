@@ -50,14 +50,17 @@ function ProjectCard({ project }: { project: AirtableProject }) {
               href={playableUrl}
               target="_blank"
               rel="noopener noreferrer"
+              className="cta-btn"
               style={{
-                fontSize: 14,
+                fontSize: 20,
                 color: "#ec3750",
-                textDecoration: "underline",
+                textDecoration: "none",
                 fontFamily: "'Phantom Sans', system-ui, sans-serif",
+                display: "inline-flex",
+                alignItems: "center",
               }}
             >
-              Try it out
+              Try it out <span className="btn-arrow">→</span>
             </a>
           )}
           {codeUrl && (
@@ -69,9 +72,9 @@ function ProjectCard({ project }: { project: AirtableProject }) {
                 fontSize: 13,
                 color: "#17171d",
                 textDecoration: "none",
-                opacity: 0.5,
+                opacity: 0.45,
                 fontFamily: "'Phantom Sans', system-ui, sans-serif",
-                textAlign: "center",
+                textAlign: "left",
               }}
             >
               See source code
@@ -263,7 +266,7 @@ export function ProjectsSection() {
             whiteSpace: "nowrap",
             cursor: "pointer",
           }}
-          className="cta-btn"
+          className="cta-btn dark-btn"
         >
           See more projects in the 2025 magazine <span className="btn-arrow">→</span>
         </a>

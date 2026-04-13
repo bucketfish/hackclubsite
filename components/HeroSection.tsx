@@ -26,7 +26,7 @@ function EmailSignup() {
       <input
         data-hero-email
         type="email"
-        placeholder="email@email.email"
+        placeholder="orpheus@email.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         style={{
@@ -36,7 +36,7 @@ function EmailSignup() {
           outline: "none",
           paddingLeft: 24,
           paddingRight: 140,
-          fontFamily: "'Phantom Sans', sans-serif",
+          fontFamily: "'Phantom Sans', system-ui, sans-serif",
           fontSize: 20,
           color: "#17171d",
         }}
@@ -51,7 +51,7 @@ function EmailSignup() {
           borderRadius: 9999,
           width: 110,
           height: 44,
-          fontFamily: "'Phantom Sans', sans-serif",
+          fontFamily: "'Phantom Sans', system-ui, sans-serif",
           fontWeight: "normal",
           fontSize: 20,
           cursor: "pointer",
@@ -59,6 +59,7 @@ function EmailSignup() {
           alignItems: "center",
           justifyContent: "center",
         }}
+        className="dark-btn"
         onClick={() => {}}
       >
         Join!
@@ -490,7 +491,7 @@ export function HeroSection() {
         {/* Subtext */}
         <p
           style={{
-            fontFamily: "'Phantom Sans', sans-serif",
+            fontFamily: "'Phantom Sans', system-ui, sans-serif",
             fontWeight: "normal",
             fontSize: 20,
             color: "#17171d",
@@ -512,7 +513,7 @@ export function HeroSection() {
         {/* Italic subtext */}
         <p
           style={{
-            fontFamily: "'Phantom Sans', sans-serif",
+            fontFamily: "'Phantom Sans', system-ui, sans-serif",
             fontStyle: "italic",
             fontWeight: "normal",
             fontSize: 16,

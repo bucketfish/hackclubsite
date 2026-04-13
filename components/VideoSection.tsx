@@ -199,7 +199,7 @@ export function VideoSection() {
             }}
           >
             <iframe
-              src="https://www.youtube.com/embed/-sxRdKtKNa0"
+              src="https://www.youtube.com/embed/JkSquIVXXds"
               title="Hack Club video"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen

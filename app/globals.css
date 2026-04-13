@@ -168,6 +168,14 @@ body {
   }
 }
 
+/* ── Dark pill button hover ──────────────────────────────────── */
+.dark-btn {
+  transition: background 0.1s ease;
+}
+.dark-btn:hover {
+  background: #ec3750 !important;
+}
+
 /* ── CTA button arrow animation ──────────────────────────────── */
 .cta-btn .btn-arrow {
   display: inline-block;
