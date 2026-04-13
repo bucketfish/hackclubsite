@@ -2,18 +2,20 @@
 const u = (path: string) => path;
 
 export const assets = {
-  // ── Hero sticker/polaroid photos ──────────────────────────────────────────
-  heroLeft1:  u("/assets/heroLeft1.png"), // imgImage470
-  heroLeft2:  u("/assets/heroLeft2.png"), // imgRectangle27
-  heroLeft3:  u("/assets/heroLeft3.png"), // imgRectangle28
-  heroLeft4:  u("/assets/heroLeft3.png"), // imgRectangle28
-  heroLeft5:  u("/assets/heroLeft1.png"), // imgImage470
-  heroLeft6:  u("/assets/heroLeft1.png"), // imgImage470
-  heroRight1: u("/assets/heroRight1.png"), // imgRectangle33
-  heroRight2: u("/assets/heroRight2.png"), // imgRectangle32
-  heroRight3: u("/assets/heroRight3.png"), // imgRectangle25
-  heroRight4: u("/assets/heroRight2.png"), // imgRectangle32
-  heroRight5: u("/assets/heroRight1.png"), // imgRectangle33
+  // ── Hero polaroid photos ──────────────────────────────────────────────────
+  heroPhoto1:  u("/assets/hero_photo1.png"),
+  heroPhoto2:  u("/assets/hero_photo2.png"),
+  heroPhoto3:  u("/assets/hero_photo3.png"),
+  heroPhoto4:  u("/assets/hero_photo4.png"),
+  heroPhoto5:  u("/assets/hero_photo5.png"),
+  heroPhoto6:  u("/assets/hero_photo6.png"),
+  heroPhoto7:  u("/assets/hero_photo7.png"),
+  heroPhoto8:  u("/assets/hero_photo8.png"),
+  heroPhoto9:  u("/assets/hero_photo9.png"),
+  heroPhoto10: u("/assets/hero_photo10.png"),
+  heroPhoto11: u("/assets/hero_photo11.png"),
+  heroPhoto12: u("/assets/hero_photo12.png"),
+  heroPhoto13: u("/assets/hero_photo13.png"),
   heroStickerSmall:  u("/assets/heroStickerSmall.png"), // imgImage468
   heroStickerCircle: u("/assets/heroStickerCircle.png"), // imgImage466
   heroCreature:      u("/assets/heroCreature.png"), // imgImage461
@@ -83,10 +85,18 @@ export const assets = {
   joiningCard4Bg:    u("/assets/joiningCard4Bg.png"), // imgRectangle63
   joiningCard4Icon:  u("/assets/joiningCard4Icon.svg"), // imgFrame1
 
+  // ── Hero stickers ─────────────────────────────────────────────────────────
+  heroSticker1: u("/assets/hero_sticker1.png"),
+  heroSticker2: u("/assets/hero_sticker2.png"),
+  heroSticker3: u("/assets/hero_sticker3.png"),
+  heroSticker4: u("/assets/hero_sticker4.png"),
+  heroSticker5: u("/assets/hero_sticker5.png"),
+  heroSticker6: u("/assets/hero_sticker6.png"),
+
   // ── Projects section ──────────────────────────────────────────────────────
   projectsBg:       u("/assets/projectsBg.svg"), // imgRectangle49
   bgFade:           u("/assets/bgFade.svg"), // imgBgFade
-  magazineBg:       u("/assets/magazineBg.png"), // imgM2
+  magazineBg:       u("/assets/background.png"),
   ellipse1:         u("/assets/ellipse1.svg"), // imgEllipse1
   projectCardPhoto: u("/assets/projectCardPhoto.png"), // imgRectangle15
 
@@ -95,7 +105,7 @@ export const assets = {
 
   // ── Ready / CTA ───────────────────────────────────────────────────────────
   sticker:      u("/assets/sticker.png"), // img200PcStickerHolo11
-  illustration: u("/assets/illustration.png"), // imgIllustration141
+  illustration: u("/assets/footer.png"),
 
   // ── Footer / Navbar ───────────────────────────────────────────────────────
   hackClubFlag:    u("/assets/hackClubFlag.png"), // imgImage563
