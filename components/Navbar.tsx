@@ -1,12 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { assets } from "./assets";
 
-const navLinks = ["About ▾", "Projects", "Programs", "Clubs", "Resources ▾", "Donate"];
+const navLinks = [
+  { label: "About ▾", href: "#" },
+  { label: "Projects", href: "#" },
+  { label: "Programs", href: "/programs" },
+  { label: "Clubs", href: "#" },
+  { label: "Resources ▾", href: "#" },
+  { label: "Donate", href: "#" },
+];
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <>
@@ -31,36 +40,40 @@ export function Navbar() {
 
         {/* Desktop nav links */}
         <div className="hidden md:flex items-center" style={{ gap: 24 }}>
-          {navLinks.map((item) => (
-            <a
-              key={item}
-              href="#"
-              style={{
-                fontFamily: "'Phantom Sans', sans-serif",
-                fontWeight: "normal",
-                fontSize: 18,
-                color: "#17171d",
-                textDecoration: "none",
-                whiteSpace: "nowrap",
-                opacity: 1,
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.6")}
-              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-            >
-              {item}
-            </a>
-          ))}
+          {navLinks.map(({ label, href }) => {
+            const active = href !== "#" && pathname.startsWith(href);
+            return (
+              <a
+                key={label}
+                href={href}
+                style={{
+                  fontFamily: "'Phantom Sans', sans-serif",
+                  fontWeight: active ? "bold" : "normal",
+                  fontSize: 20,
+                  color: "#17171d",
+                  textDecoration: "none",
+                  whiteSpace: "nowrap",
+                  opacity: 1,
+                  transition: "opacity 0.15s",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.6")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+              >
+                {label}
+              </a>
+            );
+          })}
 
-          {/* Start Hacking pill button */}
+          {/* Join the community pill button */}
           <a
-            href="#"
+            href="https://slack.hackclub.com"
             style={{
               fontFamily: "'Phantom Sans', sans-serif",
               fontWeight: "normal",
               fontSize: 16,
-              color: "#17171d",
+              color: "#ffffff",
               textDecoration: "none",
-              background: "#e0e6ed",
+              background: "#17171d",
               borderRadius: 9999,
               height: 44,
               paddingLeft: 20,
@@ -70,11 +83,12 @@ export function Navbar() {
               justifyContent: "center",
               whiteSpace: "nowrap",
               flexShrink: 0,
+              transition: "opacity 0.15s",
             }}
             onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
             onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
           >
-            Start Hacking
+            Join the community
           </a>
         </div>
 
@@ -115,13 +129,16 @@ export function Navbar() {
             gap: 14,
           }}
         >
-          {navLinks.map((item) => (
-            <a key={item} href="#" style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 17, color: "#17171d", textDecoration: "none" }}>
-              {item}
-            </a>
-          ))}
-          <a href="#" style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 16, color: "#17171d", textDecoration: "none", background: "#e0e6ed", borderRadius: 9999, padding: "10px 24px", textAlign: "center", marginTop: 4, display: "block" }}>
-            Start Hacking
+          {navLinks.map(({ label, href }) => {
+            const active = href !== "#" && pathname.startsWith(href);
+            return (
+              <a key={label} href={href} style={{ fontFamily: "'Phantom Sans', sans-serif", fontWeight: active ? "bold" : "normal", fontSize: 20, color: "#17171d", textDecoration: "none" }}>
+                {label}
+              </a>
+            );
+          })}
+          <a href="https://slack.hackclub.com" style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 16, color: "#ffffff", textDecoration: "none", background: "#17171d", borderRadius: 9999, padding: "10px 24px", textAlign: "center", marginTop: 4, display: "block" }}>
+            Join the community
           </a>
         </div>
       )}

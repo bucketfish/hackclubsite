@@ -65,8 +65,9 @@ export function Footer() {
         style={{
           position: "absolute",
           right: 0,
-          top: "calc(-0.536 * clamp(280px, 38vw, 560px))",
-          width: "clamp(280px, 38vw, 560px)",
+          top: 0,
+          transform: "translateY(-40.5%)",
+          width: "clamp(340px, 48vw, 680px)",
           height: "auto",
           display: "block",
           pointerEvents: "none",
@@ -77,14 +78,16 @@ export function Footer() {
         style={{
           maxWidth: 1200,
           margin: "0 auto",
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-start",
+          justifyContent: "flex-start",
           gap: "48px 64px",
           marginBottom: 64,
         }}
       >
         {/* ── Left column: branding + contact + socials ── */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 0, flexShrink: 0, width: 280 }}>
           {/* Flag logo */}
           <div style={{ marginBottom: 28 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -99,7 +102,7 @@ export function Footer() {
           <p
             style={{
               fontWeight: 400,
-              fontSize: 18,
+              fontSize: 20,
               color: "#ffffff",
               margin: 0,
               marginBottom: 8,
@@ -113,7 +116,7 @@ export function Footer() {
           <p
             style={{
               fontWeight: 400,
-              fontSize: 18,
+              fontSize: 20,
               color: "#ffffff",
               margin: 0,
               marginBottom: 32,
@@ -162,12 +165,13 @@ export function Footer() {
           </div>
         </div>
 
-        {/* ── Middle column: Hack Club links ── */}
+        {/* ── Link columns: Hack Club + Resources side by side ── */}
+        <div style={{ display: "flex", gap: 48, flexWrap: "wrap" }}>
         <div>
           <h4
             style={{
               fontWeight: 700,
-              fontSize: 18,
+              fontSize: 20,
               color: "#ffffff",
               margin: 0,
               marginBottom: 16,
@@ -205,11 +209,11 @@ export function Footer() {
         </div>
 
         {/* ── Right column: Resources links ── */}
-        <div>
+        <div style={{ minWidth: 140 }}>
           <h4
             style={{
               fontWeight: 700,
-              fontSize: 18,
+              fontSize: 20,
               color: "#ffffff",
               margin: 0,
               marginBottom: 16,
@@ -245,6 +249,7 @@ export function Footer() {
             ))}
           </ul>
         </div>
+        </div>
       </div>
 
       {/* ── Copyright bar ── */}
@@ -259,7 +264,7 @@ export function Footer() {
         <p
           style={{
             fontWeight: 400,
-            fontSize: 14,
+            fontSize: 16,
             color: "#ffffff",
             opacity: 0.8,
             margin: 0,

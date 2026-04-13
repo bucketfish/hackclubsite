@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { assets } from "./assets";
 import { Navbar } from "./Navbar";
 
@@ -37,7 +37,7 @@ function EmailSignup() {
           paddingLeft: 24,
           paddingRight: 140,
           fontFamily: "'Phantom Sans', sans-serif",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
+          fontSize: 20,
           color: "#17171d",
         }}
       />
@@ -53,7 +53,7 @@ function EmailSignup() {
           height: 44,
           fontFamily: "'Phantom Sans', sans-serif",
           fontWeight: "normal",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
+          fontSize: 20,
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -74,6 +74,87 @@ function EmailSignup() {
  * w/h: original (pre-rotation) image dimensions
  * rotate: rotation angle in degrees
  */
+function DraggableSticker({
+  src, initialLeft, initialRight, initialTop, rotate, width,
+}: {
+  src: string;
+  initialLeft?: number;
+  initialRight?: number;
+  initialTop: number;
+  rotate: number;
+  width: number;
+}) {
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const dragOrigin = useRef({ mx: 0, my: 0, ox: 0, oy: 0 });
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+    dragOrigin.current = { mx: e.clientX, my: e.clientY, ox: offset.x, oy: offset.y };
+    const onMove = (e: MouseEvent) => {
+      setOffset({
+        x: dragOrigin.current.ox + (e.clientX - dragOrigin.current.mx),
+        y: dragOrigin.current.oy + (e.clientY - dragOrigin.current.my),
+      });
+    };
+    const onUp = () => {
+      setIsDragging(false);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
+
+  const lifted = isHovered || isDragging;
+  const lift = isDragging ? 14 : isHovered ? 6 : 0;
+  const scale = isDragging ? 1.1 : isHovered ? 1.05 : 1;
+  const extraTilt = isDragging ? 4 : 0;
+
+  const posStyle: React.CSSProperties = initialLeft !== undefined
+    ? { left: initialLeft + offset.x }
+    : { right: (initialRight ?? 0) - offset.x };
+
+  return (
+    <div
+      onMouseDown={handleMouseDown}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => !isDragging && setIsHovered(false)}
+      style={{
+        position: "absolute",
+        ...posStyle,
+        top: initialTop + offset.y,
+        width,
+        zIndex: isDragging ? 1000 : 20,
+        pointerEvents: "auto",
+        cursor: isDragging ? "grabbing" : "grab",
+        transform: `translateY(${-lift}px) scale(${scale})`,
+        transition: isDragging ? "none" : "transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.25s ease",
+        filter: lifted
+          ? `drop-shadow(0 ${lift}px ${lift + 6}px rgba(0,0,0,0.28))`
+          : "drop-shadow(0 2px 4px rgba(0,0,0,0.12))",
+        userSelect: "none",
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        draggable={false}
+        style={{
+          width: "100%",
+          height: "auto",
+          display: "block",
+          transform: `rotate(${rotate + (isDragging ? extraTilt : 0)}deg)`,
+          transition: isDragging ? "none" : "transform 0.25s ease",
+        }}
+      />
+    </div>
+  );
+}
+
 function Photo({
   src,
   bbX, bbY, bbW, bbH,
@@ -83,6 +164,7 @@ function Photo({
   border = true,
   side = "left",
   scale = 1,
+  parallaxRate = 0.1,
 }: {
   src: string;
   bbX: number; bbY: number; bbW: number; bbH: number;
@@ -92,17 +174,23 @@ function Photo({
   border?: boolean;
   side?: "left" | "right";
   scale?: number;
+  parallaxRate?: number;
 }) {
-  // Left photos: anchored to left viewport edge (bbX is negative = off-screen left)
-  // Right photos: anchored to right viewport edge using `right` CSS property
-  // This keeps photos visible at any viewport width instead of hiding off-screen
+  const [hovered, setHovered] = useState(false);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const edgeStyle: React.CSSProperties =
     side === "right"
-      ? { right: -(bbX + bbW - 1920) } // distance from right viewport edge
-      : { left: bbX };                  // distance from left viewport edge
+      ? { right: -(bbX + bbW - 1920) }
+      : { left: bbX };
+
+  const slideX = side === "right" ? -90 : 90;
+  const slideY = bbY + bbH / 2 < 450 ? 40 : -40;
 
   return (
+    // Outer: parallax target — JS updates translateY via data-parallax-rate
     <div
+      data-parallax-rate={parallaxRate}
       style={{
         position: "absolute",
         ...edgeStyle,
@@ -111,28 +199,44 @@ function Photo({
         height: bbH,
         zIndex,
         pointerEvents: "none",
+        willChange: "transform",
       }}
     >
+      {/* Middle: hover slide */}
       <div
         style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          width: w,
-          height: h,
-          transform: `translate(-50%, -50%) rotate(${rotate}deg) scale(${scale})`,
-          border: border ? "4px solid #ffffff" : "none",
-          borderRadius: 10,
-          overflow: "hidden",
-          boxShadow: border ? "0 4px 20px rgba(0,0,0,0.18)" : "none",
+          width: "100%",
+          height: "100%",
+          transform: hovered ? `translateX(${slideX}px) translateY(${slideY}px)` : "none",
+          transition: "transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt=""
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-        />
+        {/* Inner: photo with rotate/scale and event handlers */}
+        <div
+          onMouseEnter={() => { if (leaveTimer.current) clearTimeout(leaveTimer.current); setHovered(true); }}
+          onMouseLeave={() => { leaveTimer.current = setTimeout(() => setHovered(false), 200); }}
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            width: w,
+            height: h,
+            transform: `translate(-50%, -50%) rotate(${rotate}deg) scale(${scale})`,
+            border: border ? "4px solid #ffffff" : "none",
+            borderRadius: 10,
+            overflow: "hidden",
+            boxShadow: border ? "0 4px 20px rgba(0,0,0,0.18)" : "none",
+            pointerEvents: "auto",
+            cursor: "pointer",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt=""
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        </div>
       </div>
     </div>
   );
@@ -185,11 +289,36 @@ function WaveDivider() {
 }
 
 export function HeroSection() {
+  const magazineRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const [magHover, setMagHover] = useState<"idle" | "in" | "out">("idle");
+
+  useEffect(() => {
+    const animate = () => {
+      const y = window.scrollY;
+
+      if (magazineRef.current) {
+        magazineRef.current.style.transform = `translateY(${y * 0.4}px)`;
+      }
+      // Per-photo parallax: each photo scrolls slower than the page by its own rate
+      sectionRef.current?.querySelectorAll<HTMLElement>("[data-parallax-rate]").forEach(el => {
+        const rate = parseFloat(el.dataset.parallaxRate ?? "0");
+        el.style.transform = `translateY(${y * rate}px)`;
+      });
+
+      rafRef.current = requestAnimationFrame(animate);
+    };
+
+    rafRef.current = requestAnimationFrame(animate);
+    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       style={{
         position: "relative",
-        overflow: "hidden",
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
@@ -205,60 +334,84 @@ export function HeroSection() {
        * Left-side photos: bbX is negative (start off-screen left)
        * Right-side photos: bbX is large positive (extend off-screen right)
        * Hidden on mobile to avoid overlapping center content.
+       * Wrapped in overflow:hidden so photos are clipped to section bounds
+       * while the creature (outside this wrapper) can extend below.
        */}
       <style>{`
-        @media (max-width: 767px) { .hero-photos { display: none; } }
+        @media (max-width: 767px) { .hero-photos-left, .hero-photos-right { display: none; } }
       `}</style>
-      <div className="hero-photos">
-        {/* LEFT SIDE — all normalized to 370×260 landscape */}
-        <Photo src={assets.heroLeft1}  bbX={-34}  bbY={101}  bbW={427} bbH={353} w={370} h={260} rotate={19.59}  zIndex={8}  scale={0.78} />
-        <Photo src={assets.heroLeft2}  bbX={-151} bbY={358}  bbW={387} bbH={276} w={370} h={260} rotate={-9.38}  zIndex={9}  scale={0.78} />
-        <Photo src={assets.heroLeft3}  bbX={-153} bbY={423}  bbW={397} bbH={296} w={370} h={260} rotate={13.11}  zIndex={8}  scale={0.78} />
-        <Photo src={assets.heroLeft4}  bbX={-144} bbY={710}  bbW={393} bbH={288} w={370} h={260} rotate={-11.72} zIndex={9}  scale={0.78} />
-        <Photo src={assets.heroLeft5}  bbX={-5}   bbY={760}  bbW={409} bbH={316} w={370} h={260} rotate={-12.15} zIndex={8}  scale={0.78} />
-        <Photo src={assets.heroLeft6}  bbX={-57}  bbY={903}  bbW={413} bbH={322} w={370} h={260} rotate={-13.44} zIndex={7}  scale={0.78} />
-
-        {/* Circle sticker: image466 at bbX=194, bbY=269, 157×157, rotate=+13.65° */}
-        <Photo src={assets.heroStickerCircle} bbX={194} bbY={269} bbW={157} bbH={157} w={150} h={150} rotate={13.65} zIndex={10} border={false} scale={0.78} />
-
-        {/* RIGHT SIDE — all normalized to 370×260 landscape */}
-        <Photo src={assets.heroRight1} bbX={1700} bbY={181}  bbW={396} bbH={294} w={370} h={260} rotate={12.87}  zIndex={8}  side="right" scale={0.78} />
-        <Photo src={assets.heroRight2} bbX={1615} bbY={341}  bbW={414} bbH={342} w={370} h={260} rotate={-23.05} zIndex={9}  side="right" scale={0.78} />
-        <Photo src={assets.heroRight3} bbX={1713} bbY={417}  bbW={379} bbH={260} w={370} h={260} rotate={6.62}   zIndex={8}  side="right" scale={0.78} />
-        <Photo src={assets.heroRight4} bbX={1618} bbY={622}  bbW={388} bbH={277} w={370} h={260} rotate={-9.69}  zIndex={9}  side="right" scale={0.78} />
-        <Photo src={assets.heroRight5} bbX={1713} bbY={726}  bbW={381} bbH={265} w={370} h={260} rotate={-7.44}  zIndex={8}  side="right" scale={0.78} />
-
-        {/* Small sticker: image468 at bbX=1720, bbY=399, 118×119, rotate=-25.38° */}
-        <Photo src={assets.heroStickerSmall} bbX={1720} bbY={399} bbW={118} bbH={119} w={110} h={111} rotate={-25.38} zIndex={10} border={false} side="right" scale={0.78} />
-
-        {/* Creature: image461 at bbX=38, bbY=661, 155×190, rotate=+6.23° */}
-        <Photo src={assets.heroCreature} bbX={38} bbY={-100} bbW={155} bbH={190} w={137} h={176} rotate={6.23} zIndex={15} border={false} />
+      {/* Magazine background — behind photos */}
+      <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 0 }}>
+        <div
+          ref={magazineRef}
+          style={{
+            position: "absolute",
+            bottom: -60,
+            left: 0,
+            width: "100%",
+            maskImage: "linear-gradient(to top, black 30%, transparent 65%)",
+            WebkitMaskImage: "linear-gradient(to top, black 30%, transparent 65%)",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={assets.magazineBg}
+            alt=""
+            style={{ width: "100%", height: "auto", display: "block" }}
+          />
+        </div>
       </div>
 
-      {/* Magazine background — bottom extends past the wavy border, fades in from top */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: -130,
-          left: 0,
-          width: "100%",
-          zIndex: 1,
-          pointerEvents: "none",
-          maskImage: "linear-gradient(to bottom, transparent 0%, black 55%)",
-          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 55%)",
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={assets.magazineBg}
-          alt=""
-          style={{ width: "100%", height: "auto", display: "block" }}
-        />
+      {/* Photos — in front of magazine bg */}
+      <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 1 }}>
+        <div className="hero-photos-left">
+          <Photo src={assets.heroPhoto1}  bbX={-140} bbY={65}  bbW={390} bbH={290} w={370} h={260} rotate={-8}  zIndex={8}  scale={0.78} parallaxRate={0.15} />
+          <Photo src={assets.heroPhoto2}  bbX={-185} bbY={225} bbW={390} bbH={290} w={370} h={260} rotate={16}  zIndex={7}  scale={0.78} parallaxRate={0.12} />
+          <Photo src={assets.heroPhoto3}  bbX={-170} bbY={365} bbW={390} bbH={290} w={370} h={260} rotate={-14} zIndex={7}  scale={0.78} parallaxRate={0.09} />
+          <Photo src={assets.heroPhoto4}  bbX={-140} bbY={495} bbW={390} bbH={290} w={370} h={260} rotate={11}  zIndex={8}  scale={0.78} parallaxRate={0.07} />
+          <Photo src={assets.heroPhoto5}  bbX={-95}  bbY={610} bbW={390} bbH={290} w={370} h={260} rotate={-20} zIndex={9}  scale={0.78} parallaxRate={0.05} />
+          <Photo src={assets.heroPhoto6}  bbX={-100} bbY={695} bbW={390} bbH={290} w={370} h={260} rotate={22}  zIndex={8}  scale={0.78} parallaxRate={0.04} />
+          <Photo src={assets.heroPhoto7}  bbX={-5}   bbY={725} bbW={390} bbH={290} w={370} h={260} rotate={-9}  zIndex={10} scale={0.78} parallaxRate={0.03} />
+        </div>
+        <div className="hero-photos-right">
+          <Photo src={assets.heroPhoto8}  bbX={1680} bbY={70}  bbW={390} bbH={290} w={370} h={260} rotate={10}  zIndex={8}  side="right" scale={0.78} parallaxRate={0.15} />
+          <Photo src={assets.heroPhoto9}  bbX={1710} bbY={230} bbW={390} bbH={290} w={370} h={260} rotate={-16} zIndex={7}  side="right" scale={0.78} parallaxRate={0.12} />
+          <Photo src={assets.heroPhoto10} bbX={1690} bbY={370} bbW={390} bbH={290} w={370} h={260} rotate={13}  zIndex={7}  side="right" scale={0.78} parallaxRate={0.09} />
+          <Photo src={assets.heroPhoto11} bbX={1665} bbY={500} bbW={390} bbH={290} w={370} h={260} rotate={-11} zIndex={8}  side="right" scale={0.78} parallaxRate={0.07} />
+          <Photo src={assets.heroPhoto12} bbX={1640} bbY={615} bbW={390} bbH={290} w={370} h={260} rotate={20}  zIndex={8}  side="right" scale={0.78} parallaxRate={0.05} />
+          <Photo src={assets.heroPhoto13} bbX={1555} bbY={715} bbW={390} bbH={290} w={370} h={260} rotate={-10} zIndex={10} side="right" scale={0.78} parallaxRate={0.03} />
+        </div>
+
       </div>
+
+      {/* ── STICKERS — draggable, outside overflow clip ── */}
+      <DraggableSticker src={assets.heroSticker1} initialLeft={ 75}  initialTop={266} rotate={ 18} width={141} />
+      <DraggableSticker src={assets.heroSticker2} initialLeft={215}  initialTop={663} rotate={-24} width={ 65} />
+      <DraggableSticker src={assets.heroSticker3} initialLeft={300}  initialTop={768} rotate={ 13} width={ 81} />
+      <DraggableSticker src={assets.heroSticker4} initialRight={100} initialTop={285} rotate={-16} width={112} />
+      <DraggableSticker src={assets.heroSticker5} initialRight={155} initialTop={528} rotate={ 22} width={ 89} />
+      <DraggableSticker src={assets.heroSticker6} initialRight={280} initialTop={767} rotate={ -9} width={ 65} />
 
       {/* ── CENTER CONTENT ── */}
       <style>{`.hero-center { padding-left: 0; padding-right: 0; }
-        @media (max-width: 767px) { .hero-center { padding-left: 24px; padding-right: 24px; } }`}
+        @media (max-width: 767px) { .hero-center { padding-left: 24px; padding-right: 24px; } }
+        @keyframes teens-gradient {
+          0%   { background-position: 0% 50%; }
+          100% { background-position: 50% 50%; }
+        }
+        @keyframes mag-bg-in  { from { transform: translateX(-101%); } to { transform: translateX(0%); } }
+        @keyframes mag-bg-out { from { transform: translateX(0%); } to { transform: translateX(101%); } }
+        .mag-link { position: relative; overflow: hidden; padding: 0 1px; transition: color 0.15s; }
+        .mag-link::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: #ec3750;
+          transform: translateX(-101%);
+          z-index: -1;
+        }
+        .mag-link[data-state="in"]::before  { animation: mag-bg-in  0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        .mag-link[data-state="out"]::before { animation: mag-bg-out 0.25s cubic-bezier(0.55, 0, 1, 0.45) forwards; }`}
       </style>
       <div
         className="hero-center"
@@ -273,11 +426,16 @@ export function HeroSection() {
           paddingTop: 80,
           paddingBottom: 100,
           gap: 0,
+          pointerEvents: "none",
         }}
       >
         {/* Magazine link — consistent body font size, underlined */}
         <a
-          href="#"
+          href="https://magazine.hackclub.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mag-link"
+          data-state={magHover}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -285,17 +443,17 @@ export function HeroSection() {
             flexWrap: "wrap",
             gap: 8,
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
-            fontSize: "clamp(15px, 1.7vw, 20px)",
-            color: "#17171d",
+            fontSize: 20,
+            color: magHover === "in" ? "#ffffff" : "rgba(23,23,29,0.5)",
             textDecoration: "none",
             textAlign: "center",
             marginBottom: "clamp(16px, 2.5vh, 28px)",
-            opacity: 0.45,
+            pointerEvents: "auto",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
-          onMouseLeave={(e) => (e.currentTarget.style.opacity = "0.6")}
+          onMouseEnter={() => setMagHover("in")}
+          onMouseLeave={() => setMagHover("out")}
         >
-          <span style={{ color: "#ec3750", textDecoration: "none" }}>✦</span>
+          <span style={{ color: magHover === "in" ? "#ffffff" : "#ec3750" }}>✦</span>
           {"Check out our 2025 magazine, featuring 150 amazing projects →"}
         </a>
 
@@ -303,7 +461,7 @@ export function HeroSection() {
         <h1
           style={{
             fontFamily: "'Zarathustra', serif",
-            fontSize: "clamp(52px, 7.5vw, 108px)",
+            fontSize: 90,
             fontWeight: "normal",
             lineHeight: 0.92,
             color: "#17171d",
@@ -315,10 +473,12 @@ export function HeroSection() {
           {"Where "}
           <span
             style={{
-              background: "linear-gradient(90deg, #ec3750 0%, #ff8c37 100%)",
+              background: "linear-gradient(105deg, #ec3750 0%, #ff8c37 11%, #ffd700 15%, #ffd700 18%, #ff8c37 22%, #ec3750 33%, #ec3750 33%, #ff8c37 44%, #ffd700 48%, #ffd700 51%, #ff8c37 55%, #ec3750 67%, #ec3750 67%, #ff8c37 78%, #ffd700 82%, #ffd700 85%, #ff8c37 89%, #ec3750 100%)",
+              backgroundSize: "300% 100%",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
+              animation: "teens-gradient 6s linear infinite",
             }}
           >
             teens
@@ -332,7 +492,7 @@ export function HeroSection() {
           style={{
             fontFamily: "'Phantom Sans', sans-serif",
             fontWeight: "normal",
-            fontSize: "clamp(15px, 1.6vw, 20px)",
+            fontSize: 20,
             color: "#17171d",
             margin: 0,
             marginBottom: "clamp(32px, 5vh, 56px)",
@@ -345,7 +505,9 @@ export function HeroSection() {
         </p>
 
         {/* Email signup */}
-        <EmailSignup />
+        <div style={{ pointerEvents: "auto" }}>
+          <EmailSignup />
+        </div>
 
         {/* Italic subtext */}
         <p
@@ -353,7 +515,7 @@ export function HeroSection() {
             fontFamily: "'Phantom Sans', sans-serif",
             fontStyle: "italic",
             fontWeight: "normal",
-            fontSize: "clamp(15px, 1.6vw, 20px)",
+            fontSize: 16,
             color: "#17171d",
             margin: 0,
             marginTop: 8,
@@ -362,6 +524,23 @@ export function HeroSection() {
           For all teens aged 13–18.
         </p>
       </div>
+
+      {/* Creature — sits above the wave on the right */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={assets.creature1}
+        alt=""
+        style={{
+          position: "absolute",
+          right: 0,
+          bottom: 20,
+          width: "calc(544 / 1920 * 100vw)",
+          height: "auto",
+          transform: "translateY(calc(50% - 8px))",
+          zIndex: 25,
+          pointerEvents: "none",
+        }}
+      />
 
       {/* Mountain-bump wave — small & compressed */}
       <WaveDivider />

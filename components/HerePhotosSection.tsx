@@ -61,7 +61,7 @@ export function HerePhotosSection() {
       <p
         style={{
           fontFamily: "'Phantom Sans', system-ui, sans-serif",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
+          fontSize: 20,
           color: "#17171d",
           textAlign: "center",
           marginBottom: 36,
@@ -126,7 +126,7 @@ export function HerePhotosSection() {
             <p
               style={{
                 fontFamily: "'Phantom Sans', system-ui, sans-serif",
-                fontSize: "clamp(15px, 1.6vw, 20px)",
+                fontSize: 20,
                 color: "#17171d",
                 margin: 0,
                 lineHeight: 1.2,

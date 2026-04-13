@@ -36,7 +36,7 @@ function SlackStatBadge({
         <span
           style={{
             fontFamily: "'Zarathustra', serif",
-            fontSize: 18,
+            fontSize: 20,
             lineHeight: 1,
             color: "#000",
             flexShrink: 0,
@@ -96,7 +96,7 @@ function SlackStatBadge({
       <span
         style={{
           fontFamily: "'Phantom Sans', sans-serif",
-          fontSize: 24,
+          fontSize: 20,
           color: "#000000",
           fontWeight: "normal",
         }}
@@ -117,6 +117,23 @@ export function JoiningSection() {
         position: "relative",
       }}
     >
+      {/* Creature1 — right side, centered on top wave */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={assets.creature1}
+        alt=""
+        style={{
+          position: "absolute",
+          right: 0,
+          top: -22,
+          width: "calc(544 / 1920 * 100vw)",
+          height: "auto",
+          transform: "translateY(calc(-50% - 8px))",
+          zIndex: 30,
+          pointerEvents: "none",
+        }}
+      />
+
       {/* Wavy top border — matches HeroSection WaveDivider exactly */}
       <div
         className="wave-container"
@@ -171,7 +188,7 @@ export function JoiningSection() {
         <h2
           style={{
             fontFamily: "'Zarathustra', serif",
-            fontSize: "clamp(26px, 3.2vw, 44px)",
+            fontSize: 40,
             fontWeight: "normal",
             lineHeight: 0.9,
             color: "#000000",
@@ -187,7 +204,7 @@ export function JoiningSection() {
         <p
           style={{
             fontFamily: "'Phantom Sans', sans-serif",
-            fontSize: "clamp(15px, 1.6vw, 20px)",
+            fontSize: 20,
             color: "#000000",
             margin: "0 0 48px",
             lineHeight: 1.2,
@@ -272,7 +289,7 @@ export function JoiningSection() {
                 <h3
                   style={{
                     fontFamily: "'Zarathustra', serif",
-                    fontSize: "clamp(28px, 3.5vw, 64px)",
+                    fontSize: 40,
                     fontWeight: "normal",
                     lineHeight: 1,
                     color: "#ffffff",
@@ -287,7 +304,7 @@ export function JoiningSection() {
               <p
                 style={{
                   fontFamily: "'Phantom Sans', sans-serif",
-                  fontSize: "clamp(15px, 1.6vw, 20px)",
+                  fontSize: 20,
                   color: "#ffffff",
                   margin: 0,
                   lineHeight: 1.2,
@@ -298,7 +315,7 @@ export function JoiningSection() {
               <p
                 style={{
                   fontFamily: "'Phantom Sans', sans-serif",
-                  fontSize: "clamp(15px, 1.6vw, 20px)",
+                  fontSize: 20,
                   color: "#ffffff",
                   margin: "1em 0 0",
                   lineHeight: 1.2,
@@ -320,7 +337,7 @@ export function JoiningSection() {
                   color: "#ffffff",
                   borderRadius: 32,
                   fontFamily: "'Phantom Sans', sans-serif",
-                  fontSize: "clamp(15px, 1.6vw, 20px)",
+                  fontSize: 20,
                   fontWeight: "normal",
                   textDecoration: "none",
                   whiteSpace: "nowrap",
@@ -415,7 +432,7 @@ export function JoiningSection() {
                 <h3
                   style={{
                     fontFamily: "'Zarathustra', serif",
-                    fontSize: "clamp(24px, 3vw, 64px)",
+                    fontSize: 40,
                     fontWeight: "normal",
                     lineHeight: 1,
                     color: "#ffffff",
@@ -427,10 +444,10 @@ export function JoiningSection() {
               </div>
               {/* Body text — constrained to leave room for right image */}
               <div className="joining-card2-body" style={{ maxWidth: "calc(100% - 340px)" }}>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)", color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
                 Got an idea for a hackathon, club, or event? HCB gives your team the financial tools to accept donations, manage money, and operate under a real 501(c)(3) umbrella &mdash; no paperwork nightmare.
               </p>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)", color: "#ffffff", margin: "1em 0 0", lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: "1em 0 0", lineHeight: 1.2 }}>
                 Already used by 700+ student teams running world-class events
               </p>
               </div>
@@ -440,7 +457,7 @@ export function JoiningSection() {
                   display: "inline-flex", alignItems: "center", justifyContent: "center",
                   paddingLeft: 32, paddingRight: 32, height: 52,
                   background: "#ec3750", color: "#ffffff", borderRadius: 32,
-                  fontFamily: "'Phantom Sans', sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)",
+                  fontFamily: "'Phantom Sans', sans-serif", fontSize: 20,
                   fontWeight: "normal", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", marginTop: 16,
                 }}
               >
@@ -467,14 +484,14 @@ export function JoiningSection() {
               <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 12 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={assets.joiningCard3Icon} alt="" style={{ width: 48, height: 48, objectFit: "contain", flexShrink: 0 }} />
-                <h3 style={{ fontFamily: "'Zarathustra', serif", fontSize: "clamp(28px, 3.5vw, 64px)", fontWeight: "normal", lineHeight: 1, color: "#ffffff", margin: 0 }}>
+                <h3 style={{ fontFamily: "'Zarathustra', serif", fontSize: 40, fontWeight: "normal", lineHeight: 1, color: "#ffffff", margin: 0 }}>
                   1,500+ in-person clubs
                 </h3>
               </div>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)", color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
                 There are Hack Clubs at high schools all over the world. Each one is a place where you build real projects from day one &mdash; no boring lectures, no prerequisites.
               </p>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)", color: "#ffffff", margin: "1em 0 0", lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: "1em 0 0", lineHeight: 1.2 }}>
                 Find one near you, or start your own and we&rsquo;ll help you get it off the ground.
               </p>
               <a
@@ -483,7 +500,7 @@ export function JoiningSection() {
                   display: "inline-flex", alignItems: "center", justifyContent: "center",
                   paddingLeft: 32, paddingRight: 32, height: 52,
                   background: "#ec3750", color: "#ffffff", borderRadius: 32,
-                  fontFamily: "'Phantom Sans', sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)",
+                  fontFamily: "'Phantom Sans', sans-serif", fontSize: 20,
                   fontWeight: "normal", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", marginTop: 16,
                 }}
               >
@@ -510,11 +527,11 @@ export function JoiningSection() {
               <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 12 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={assets.joiningCard4Icon} alt="" style={{ width: 58, height: 58, objectFit: "contain", flexShrink: 0 }} />
-                <h3 style={{ fontFamily: "'Zarathustra', serif", fontSize: "clamp(28px, 3.5vw, 64px)", fontWeight: "normal", lineHeight: 1, color: "#ffffff", margin: 0 }}>
+                <h3 style={{ fontFamily: "'Zarathustra', serif", fontSize: 40, fontWeight: "normal", lineHeight: 1, color: "#ffffff", margin: 0 }}>
                   Free stuff, just for joining
                 </h3>
               </div>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)", color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
                 GitHub Education, Brilliant Premium, CodeCrafters membership, and a bunch more &mdash; all unlocked just by being part of Hack Club. No catch, no cost.
               </p>
               <a
@@ -523,7 +540,7 @@ export function JoiningSection() {
                   display: "inline-flex", alignItems: "center", justifyContent: "center",
                   paddingLeft: 32, paddingRight: 32, height: 52,
                   background: "#ec3750", color: "#ffffff", borderRadius: 32,
-                  fontFamily: "'Phantom Sans', sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)",
+                  fontFamily: "'Phantom Sans', sans-serif", fontSize: 20,
                   fontWeight: "normal", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", marginTop: 16,
                 }}
               >

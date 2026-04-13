@@ -53,7 +53,7 @@ function EmailSignup() {
           height: 40,
           fontFamily: "'Phantom Sans', system-ui, sans-serif",
           fontWeight: "normal",
-          fontSize: 18,
+          fontSize: 20,
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -97,7 +97,7 @@ export function ReadySection() {
           style={{
             fontFamily: "'Zarathustra', serif",
             fontWeight: 400,
-            fontSize: "clamp(48px, 7vw, 80px)",
+            fontSize: 40,
             lineHeight: 1,
             color: "#17171d",
             margin: "0 0 24px",
@@ -114,7 +114,7 @@ export function ReadySection() {
           style={{
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
             fontWeight: 400,
-            fontSize: "clamp(15px, 1.6vw, 20px)",
+            fontSize: 20,
             color: "#17171d",
             margin: "48px 0 0",
             lineHeight: 1.2,
@@ -126,6 +126,7 @@ export function ReadySection() {
         {/* "Explore current programs" button */}
         <a
           href="#"
+          className="cta-btn"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -137,7 +138,7 @@ export function ReadySection() {
             paddingLeft: 36,
             paddingRight: 36,
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
-            fontSize: "clamp(14px, 1.6vw, 20px)",
+            fontSize: 20,
             fontWeight: "normal",
             textDecoration: "none",
             whiteSpace: "nowrap",
@@ -145,7 +146,7 @@ export function ReadySection() {
             marginTop: 16,
           }}
         >
-          Explore current programs →
+          Explore current programs <span className="btn-arrow">→</span>
         </a>
 
         {/* Italic subtitle */}
@@ -154,7 +155,7 @@ export function ReadySection() {
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
             fontWeight: 400,
             fontStyle: "italic",
-            fontSize: "clamp(13px, 1.5vw, 18px)",
+            fontSize: 16,
             color: "#17171d",
             margin: "20px 0 0",
             lineHeight: 1.2,

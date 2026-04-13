@@ -90,7 +90,7 @@ export function DonorsSection() {
       <h2
         style={{
           fontFamily: "'Zarathustra', serif",
-          fontSize: "clamp(26px, 3.2vw, 44px)",
+          fontSize: 40,
           fontWeight: "normal",
           lineHeight: 0.9,
           color: "#000000",
@@ -106,7 +106,7 @@ export function DonorsSection() {
       <p
         style={{
           fontFamily: "'Phantom Sans', sans-serif",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
+          fontSize: 20,
           fontWeight: "normal",
           color: "#000000",
           margin: "0 auto 40px",
@@ -236,7 +236,7 @@ export function DonorsSection() {
               <span
                 style={{
                   fontFamily: "'Phantom Sans', system-ui, sans-serif",
-                  fontSize: "clamp(13px, 1.3vw, 17px)",
+                  fontSize: 16,
                   color: "#17171d",
                   fontWeight: "normal",
                 }}
@@ -269,7 +269,7 @@ export function DonorsSection() {
       <div
         style={{
           fontFamily: "'Phantom Sans', sans-serif",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
+          fontSize: 20,
           color: "#000000",
           margin: "0 auto 36px",
           maxWidth: 720,
@@ -290,6 +290,7 @@ export function DonorsSection() {
       {/* CTA Button */}
       <a
         href="#"
+        className="cta-btn"
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -301,7 +302,7 @@ export function DonorsSection() {
           paddingLeft: 32,
           paddingRight: 32,
           fontFamily: "'Phantom Sans', sans-serif",
-          fontSize: "clamp(15px, 1.7vw, 22px)",
+          fontSize: 20,
           fontWeight: "normal",
           textDecoration: "none",
           whiteSpace: "nowrap",
@@ -311,7 +312,7 @@ export function DonorsSection() {
           marginBottom: 80,
         }}
       >
-        {"Learn more & donate →"}
+        {"Learn more & donate "}<span className="btn-arrow">→</span>
       </a>
 
       <style>{`
@@ -324,6 +325,7 @@ export function DonorsSection() {
           }
         }
       `}</style>
+
     </section>
   );
 }

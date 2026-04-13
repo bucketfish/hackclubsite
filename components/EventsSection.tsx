@@ -1,365 +1,308 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
+import type { AirtableProgram } from "../app/api/programs/route";
 import { assets } from "./assets";
 
+// Parse YYYY-MM-DD as local calendar date (no timezone shift)
+function parseLocalDate(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
 
-// ── Date badge shared across all cards ──────────────────────────────────────
-function DateBadge({ date }: { date: string }) {
+// ── Skeleton card ────────────────────────────────────────────────────────────
+function SkeletonCard() {
   return (
     <div
       style={{
-        position: "absolute",
-        bottom: 0,
-        right: 0,
-        width: "auto",
-        minWidth: 120,
-        height: 34,
-        paddingLeft: 16,
-        paddingRight: 16,
-        background: "#ec3750",
-        borderTopLeftRadius: 8,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        borderRadius: 16,
+        background: "#e8e8e8",
+        minHeight: 260,
+        boxShadow: "2px 4px 6px rgba(0,0,0,0.10)",
+        animation: "events-pulse 1.5s ease-in-out infinite",
       }}
-    >
-      <span
-        style={{
-          fontFamily: "'Phantom Sans', system-ui, sans-serif",
-          fontWeight: "bold",
-          fontSize: 16,
-          color: "#ffffff",
-          whiteSpace: "nowrap",
-          letterSpacing: 0,
-        }}
-      >
-        {date}
-      </span>
-    </div>
+    />
   );
 }
 
-// ── Card 1 – Austin hardware hackathon ──────────────────────────────────────
-function Card1() {
+// ── Dynamic event card ───────────────────────────────────────────────────────
+function EventCard({ program }: { program: AirtableProgram }) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const now = new Date();
+  const endDate = parseLocalDate(program.endDate);
+  const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+
+  const s = program.site;
+  const bgColor = s?.bgColor ?? "#ffffff";
+  const textColor = s?.textColor ?? "#17171d";
+  const accentColor = s?.accentColor ?? "#ec3750";
+  const logoUrl = s?.logoUrl ?? null;
+  const logoSize = s?.logoSize ?? 48;
+  const bgImageUrl = s?.bgType === "image" ? (s?.bgImageUrl ?? null) : null;
+  const buttonColor = s?.buttonColor ?? "#ec3750";
+  const buttonTextColor = s?.buttonTextColor ?? "#ffffff";
+  const buttonRadius = s?.buttonBorderRadius ?? 44;
+  const buttonBorderWidth = s?.buttonBorderWidth ?? 0;
+  const buttonBorderColor = s?.buttonBorderColor ?? "#17171d";
+  const slackChannel = s?.slackChannel ?? null;
+  const slackUrl = slackChannel ? `https://hackclub.slack.com/channels/${slackChannel.replace(/^#/, "")}` : null;
+  const description = s?.description ?? null;
+
+  const irlStart = s?.inPersonStart ?? null;
+  const irlEnd = s?.inPersonEnd ?? null;
+  let badgeLabel: string;
+  if (irlStart) {
+    const start = parseLocalDate(irlStart);
+    const end = irlEnd ? parseLocalDate(irlEnd) : null;
+    const month = start.toLocaleDateString("en-GB", { month: "short" });
+    const year = start.getFullYear();
+    if (!end || irlStart === irlEnd) {
+      badgeLabel = `${start.getDate()} ${month} ${year}`;
+    } else if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+      badgeLabel = `${start.getDate()}–${end.getDate()} ${month} ${year}`;
+    } else {
+      badgeLabel = `${start.getDate()} ${start.toLocaleDateString("en-GB", { month: "short" })} – ${end.getDate()} ${end.toLocaleDateString("en-GB", { month: "short" })} ${end.getFullYear()}`;
+    }
+  } else {
+    badgeLabel = `Ends ${endDate.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+  }
+
   return (
+    <div
+      ref={wrapperRef}
+      onMouseMove={(e) => {
+        const el = wrapperRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const dx = (e.clientX - rect.left) / rect.width - 0.5;
+        const dy = (e.clientY - rect.top) / rect.height - 0.5;
+        el.style.transform = `perspective(900px) scale(1.012) rotateY(${dx * 4}deg) rotateX(${-dy * 3}deg)`;
+      }}
+      onMouseLeave={() => {
+        const el = wrapperRef.current;
+        if (!el) return;
+        el.style.transition = "transform 0.4s ease";
+        el.style.transform = "perspective(900px) scale(1) rotateY(0deg) rotateX(0deg)";
+        setTimeout(() => { if (wrapperRef.current) wrapperRef.current.style.transition = "transform 0.06s ease"; }, 400);
+      }}
+      onMouseEnter={() => {
+        if (wrapperRef.current) wrapperRef.current.style.transition = "transform 0.06s ease";
+      }}
+      style={{ position: "relative", transition: "transform 0.06s ease", willChange: "transform" }}
+    >
     <div
       style={{
         position: "relative",
-        background: "#d9d2c1",
+        background: bgImageUrl ? "transparent" : bgColor,
         borderRadius: 16,
         boxShadow: "2px 4px 6px rgba(0,0,0,0.25)",
         overflow: "hidden",
-        width: "100%",
-        minHeight: 250,
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        padding: "28px 28px 50px",
+        alignItems: "flex-start",
+        padding: "28px 32px 16px",
+        minHeight: 260,
+        height: "100%",
         boxSizing: "border-box",
       }}
     >
-      {/* Logo */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={assets.eventCard1Logo}
-        alt="Epoch logo"
-        style={{ width: 240, height: 44, objectFit: "contain", marginBottom: 16 }}
-      />
-
-      {/* Description */}
-      <p
-        style={{
-          fontFamily: "'Phantom Sans', system-ui, sans-serif",
-          fontWeight: "normal",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
-          color: "#17171d",
-          textAlign: "center",
-          maxWidth: 440,
-          margin: "0 0 16px",
-          lineHeight: 1.2,
-        }}
-      >
-        Get your hardware projects funded and fly to the coolest hardware
-        hackathon in Austin, Texas this May.
-      </p>
-
-      {/* Button */}
-      <div
-        style={{
-          width: 140,
-          height: 40,
-          background: "#ca6544",
-          borderRadius: 8,
-          flexShrink: 0,
-        }}
-      />
-
-      <DateBadge date="15-18 May 2026" />
-    </div>
-  );
-}
-
-// ── Card 2 – Chicago slumber party ──────────────────────────────────────────
-function Card2() {
-  return (
-    <div
-      style={{
-        position: "relative",
-        borderRadius: 16,
-        boxShadow: "2px 4px 6px rgba(0,0,0,0.25)",
-        overflow: "hidden",
-        width: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        padding: "14px 28px 18px",
-        boxSizing: "border-box",
-      }}
-    >
-      {/* Full background photo */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={assets.eventCard2Bg}
-        alt=""
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-        }}
-      />
-
-      {/* Logo */}
-      <div style={{ position: "relative", zIndex: 1, marginBottom: 8 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* Background image */}
+      {bgImageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={assets.eventCard2Logo}
-          alt="Slumber party logo"
-          style={{ width: 120, height: 90, objectFit: "contain" }}
-        />
-      </div>
-
-      {/* Description */}
-      <p
-        style={{
-          position: "relative",
-          zIndex: 1,
-          fontFamily: "'Phantom Sans', system-ui, sans-serif",
-          fontWeight: "bold",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
-          color: "#6a8ae1",
-          textAlign: "center",
-          maxWidth: 440,
-          margin: "0 0 12px",
-          lineHeight: 1.2,
-        }}
-      >
-        Spend 30 hours learning to code, fly to a slumber party themed
-        hackathon in Chicago this April!
-      </p>
-
-      {/* Button */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          width: 140,
-          height: 40,
-          background: "linear-gradient(90deg, #b8c2f2 0%, #c58aa4 100%)",
-          borderRadius: 8,
-          flexShrink: 0,
-        }}
-      />
-
-      <DateBadge date="24-26 Apr 2026" />
-    </div>
-  );
-}
-
-// ── Card 3 – Ongoing / cookies program ──────────────────────────────────────
-function Card3() {
-  return (
-    <div
-      style={{
-        position: "relative",
-        background: "#815c57",
-        borderRadius: 16,
-        boxShadow: "2px 4px 6px rgba(0,0,0,0.25)",
-        overflow: "hidden",
-        width: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "space-evenly",
-        padding: "20px 28px 50px",
-        boxSizing: "border-box",
-      }}
-    >
-      {/* Full background photo overlay */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={assets.eventCard3Bg}
-        alt=""
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-        }}
-      />
-
-      {/* Logo */}
-      <div style={{ position: "relative", zIndex: 1, marginBottom: 8 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={assets.eventCard3Logo}
-          alt="Cookies program logo"
-          style={{ width: 160, height: 44, objectFit: "contain" }}
-        />
-      </div>
-
-      {/* Description */}
-      <p
-        style={{
-          position: "relative",
-          zIndex: 1,
-          fontFamily: "'Phantom Sans', system-ui, sans-serif",
-          fontWeight: "normal",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
-          color: "#edddcb",
-          textAlign: "center",
-          maxWidth: 460,
-          margin: "0 0 12px",
-          lineHeight: 1.2,
-        }}
-      >
-        Make anything your heart desires, share your project with others, get
-        virtual cookies to exchange for iPads, MacBooks, Raspberry Pis and so
-        many more things — all for free!
-      </p>
-
-      {/* Button */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          width: 140,
-          height: 40,
-          background: "#c25a5e",
-          borderRadius: 47,
-          flexShrink: 0,
-        }}
-      />
-
-      <DateBadge date="Ongoing 2026" />
-    </div>
-  );
-}
-
-// ── Card 4 – Shenzhen hardware hackathon ────────────────────────────────────
-function Card4() {
-  return (
-    <div
-      style={{
-        position: "relative",
-        borderRadius: 16,
-        boxShadow: "2px 4px 6px rgba(0,0,0,0.25)",
-        overflow: "hidden",
-        width: "100%",
-        minHeight: 250,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        padding: "24px 28px 50px",
-        boxSizing: "border-box",
-      }}
-    >
-      {/* Full background photo */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={assets.eventCard4Bg}
-        alt=""
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-        }}
-      />
-
-      {/* Logo */}
-      <div style={{ position: "relative", zIndex: 1, marginBottom: 16 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={assets.eventCard4Logo}
-          alt="Shenzhen hackathon logo"
-          style={{ width: 180, height: 56, objectFit: "contain" }}
-        />
-      </div>
-
-      {/* Description */}
-      <p
-        style={{
-          position: "relative",
-          zIndex: 1,
-          fontFamily: "'Phantom Sans', system-ui, sans-serif",
-          fontWeight: "normal",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
-          color: "#ffffff",
-          textAlign: "center",
-          maxWidth: 400,
-          margin: "0 0 16px",
-          lineHeight: 1.2,
-        }}
-      >
-        Build hardware projects, track your hours, then attend a hardware
-        hackathon in Shenzhen!
-      </p>
-
-      {/* Badge image — bottom left */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 6,
-          left: 16,
-          zIndex: 1,
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={assets.eventCard4Badge}
+          src={bgImageUrl}
           alt=""
-          style={{ width: 90, height: 92, objectFit: "contain" }}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            pointerEvents: "none",
+          }}
         />
-      </div>
+      )}
 
-      {/* Button */}
+      {/* Logo or title */}
+      {logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={logoUrl}
+          alt={program.name}
+          style={{
+            height: logoSize,
+            width: "auto",
+            maxWidth: "100%",
+            objectFit: "contain",
+            marginBottom: 12,
+            position: "relative",
+            zIndex: 1,
+            alignSelf: "center",
+          }}
+        />
+      ) : (
+        <h2
+          style={{
+            position: "relative",
+            zIndex: 1,
+            fontFamily: "'Zarathustra', serif",
+            fontSize: 40,
+            fontWeight: "normal",
+            color: textColor,
+            margin: "0 0 8px",
+            lineHeight: 1,
+            textAlign: "center",
+            width: "100%",
+          }}
+        >
+          {program.name}
+        </h2>
+      )}
+
+      {/* Description */}
+      {description && (
+        <p
+          style={{
+            position: "relative",
+            zIndex: 1,
+            fontFamily: "'Phantom Sans', system-ui, sans-serif",
+            fontSize: 20,
+            color: textColor,
+            opacity: 0.9,
+            margin: "0 0 4px",
+            lineHeight: 1.2,
+          }}
+        >
+          {description}
+        </p>
+      )}
+
+      {/* Spacer */}
+      <div style={{ flex: "1 0 12px" }} />
+
+      {/* CTA button */}
+      {program.websiteUrl && (
+        <a
+          href={program.websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="cta-btn"
+          style={{
+            position: "relative",
+            zIndex: 1,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            paddingTop: 6,
+            paddingBottom: 6,
+            paddingLeft: 20,
+            paddingRight: 20,
+            background: buttonColor,
+            borderRadius: buttonRadius,
+            border: `${buttonBorderWidth}px solid ${buttonBorderColor}`,
+            fontFamily: "'Phantom Sans', system-ui, sans-serif",
+            fontWeight: "bold",
+            fontSize: 20,
+            color: buttonTextColor,
+            textDecoration: "none",
+            whiteSpace: "nowrap",
+            marginBottom: slackChannel ? 6 : 0,
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+          onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+        >
+          Start now <span className="btn-arrow">→</span>
+        </a>
+      )}
+
+      {/* Slack channel */}
+      {slackChannel && (
+        <p
+          style={{
+            position: "relative",
+            zIndex: 1,
+            fontFamily: "'Phantom Sans', system-ui, sans-serif",
+            fontStyle: "italic",
+            fontSize: 16,
+            color: textColor,
+            margin: 0,
+            lineHeight: 1.2,
+            paddingRight: 110,
+          }}
+        >
+          Join the discussion in{" "}
+          <a
+            href={slackUrl ?? "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: accentColor, textDecoration: "none", display: "inline-block", whiteSpace: "nowrap" }}
+          >
+            #{slackChannel.replace(/^#/, "")}
+          </a>
+        </p>
+      )}
+
+      {/* Badge */}
       <div
         style={{
-          position: "relative",
-          zIndex: 1,
-          width: 140,
-          height: 40,
-          background: "#987360",
-          borderRadius: 44,
-          border: "2px solid #5d463c",
-          flexShrink: 0,
+          position: "absolute",
+          bottom: 0,
+          right: 0,
+          height: 36,
+          width: 130,
+          background: "#ec3750",
+          borderTopLeftRadius: 8,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
         }}
-      />
-
-      <DateBadge date="1-7 Jul 2026" />
+      >
+        <span
+          style={{
+            fontFamily: "'Phantom Sans', system-ui, sans-serif",
+            fontWeight: "bold",
+            fontSize: 16,
+            color: "#ffffff",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {badgeLabel}
+        </span>
+      </div>
+    </div>
     </div>
   );
 }
 
 // ── Section ──────────────────────────────────────────────────────────────────
 export function EventsSection() {
+  const [cards, setCards] = useState<AirtableProgram[] | null>(null);
+
+  useEffect(() => {
+    fetch("/api/programs")
+      .then((r) => r.json())
+      .then((all: AirtableProgram[]) => {
+        const now = new Date();
+        const ongoing = all.filter((p) => {
+          if (!p.startDate || !p.endDate) return false;
+          return parseLocalDate(p.startDate) <= now && parseLocalDate(p.endDate) >= now;
+        });
+
+        // Shuffle — prefer programs with logo or bg image
+        const withAssets = ongoing.filter((p) => p.site?.logoUrl || p.site?.bgImageUrl);
+        const withoutAssets = ongoing.filter((p) => !p.site?.logoUrl && !p.site?.bgImageUrl);
+
+        const shuffle = <T,>(arr: T[]) => [...arr].sort(() => Math.random() - 0.5);
+        const pool = [...shuffle(withAssets), ...shuffle(withoutAssets)];
+
+        setCards(pool.slice(0, 4));
+      })
+      .catch(() => setCards([]));
+  }, []);
+
+  const loading = cards === null;
+  const displayCards = cards ?? [null, null, null, null];
+
   return (
     <section
       className="section-padded"
@@ -372,22 +315,6 @@ export function EventsSection() {
         position: "relative",
       }}
     >
-      {/* Creature 2 overlay */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={assets.creature2}
-        alt=""
-        style={{
-          position: "absolute",
-          left: 0,
-          top: -20,
-          width: "calc(3.5 * 100vw / 12)",
-          height: "auto",
-          pointerEvents: "none",
-          zIndex: 15,
-        }}
-      />
-
       {/* Red gradient — top of section, below wave borders */}
       <div
         style={{
@@ -402,12 +329,30 @@ export function EventsSection() {
         }}
       />
 
+      {/* Magazine background — flipped, tucked behind top wave, extends down */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={assets.magazineBg}
+        alt=""
+        style={{
+          position: "absolute",
+          top: -40,
+          left: 0,
+          width: "100%",
+          height: "auto",
+          transform: "scaleY(-1)",
+          opacity: 0.12,
+          pointerEvents: "none",
+          zIndex: 0,
+        }}
+      />
+
       {/* Headline — right-aligned */}
       <div style={{ textAlign: "right", marginBottom: 4, marginTop: 100, position: "relative", zIndex: 1 }}>
         <p
           style={{
             fontFamily: "'Zarathustra', Georgia, serif",
-            fontSize: "clamp(26px, 3.2vw, 44px)",
+            fontSize: 40,
             lineHeight: 1,
             color: "#17171d",
             margin: 0,
@@ -419,7 +364,7 @@ export function EventsSection() {
         <p
           style={{
             fontFamily: "'Zarathustra', Georgia, serif",
-            fontSize: "clamp(26px, 3.2vw, 44px)",
+            fontSize: 40,
             lineHeight: 1.15,
             margin: 0,
             fontWeight: "normal",
@@ -439,7 +384,7 @@ export function EventsSection() {
       <p
         style={{
           fontFamily: "'Phantom Sans', system-ui, sans-serif",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
+          fontSize: 20,
           color: "#17171d",
           textAlign: "right",
           marginBottom: 32,
@@ -465,10 +410,13 @@ export function EventsSection() {
         }}
         className="events-grid"
       >
-        <Card1 />
-        <Card4 />
-        <Card2 />
-        <Card3 />
+        {displayCards.map((p, i) =>
+          loading || p === null ? (
+            <SkeletonCard key={i} />
+          ) : (
+            <EventCard key={p.id} program={p} />
+          )
+        )}
       </div>
 
       {/* Bottom CTA */}
@@ -483,7 +431,7 @@ export function EventsSection() {
         <p
           style={{
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
-            fontSize: "clamp(15px, 1.6vw, 20px)",
+            fontSize: 20,
             color: "#17171d",
             margin: 0,
             marginTop: 40,
@@ -493,7 +441,8 @@ export function EventsSection() {
           Don&apos;t see something you like?
         </p>
         <a
-          href="#"
+          href="/programs"
+          className="cta-btn"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -505,14 +454,14 @@ export function EventsSection() {
             paddingLeft: 28,
             paddingRight: 28,
             fontFamily: "'Phantom Sans', system-ui, sans-serif",
-            fontSize: "clamp(15px, 1.6vw, 20px)",
+            fontSize: 20,
             fontWeight: "normal",
             textDecoration: "none",
             whiteSpace: "nowrap",
             cursor: "pointer",
           }}
         >
-          Explore all programs →
+          Explore all programs <span className="btn-arrow">→</span>
         </a>
       </div>
 
@@ -522,11 +471,14 @@ export function EventsSection() {
           .events-grid {
             grid-template-columns: 1fr !important;
           }
-          /* Remove locked aspect ratio so cards grow vertically to fit text */
           .events-grid > div {
             aspect-ratio: unset !important;
             min-height: 280px;
           }
+        }
+        @keyframes events-pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
         }
       `}</style>
     </section>

@@ -36,7 +36,7 @@ function EmailSignup() {
           paddingLeft: 22,
           paddingRight: 130,
           fontFamily: "'Phantom Sans', system-ui, sans-serif",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
+          fontSize: 20,
           color: "#17171d",
         }}
       />
@@ -53,7 +53,7 @@ function EmailSignup() {
           height: 42,
           fontFamily: "'Phantom Sans', system-ui, sans-serif",
           fontWeight: "normal",
-          fontSize: "clamp(15px, 1.6vw, 20px)",
+          fontSize: 20,
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -166,7 +166,7 @@ export function VideoSection() {
             style={{
               fontFamily: "'Zarathustra', serif",
               fontWeight: "normal",
-              fontSize: "clamp(26px, 3.2vw, 44px)",
+              fontSize: 40,
               lineHeight: 1.05,
               color: "#17171d",
               margin: "0 auto 32px",
@@ -217,7 +217,7 @@ export function VideoSection() {
             style={{
               fontFamily: "'Phantom Sans', system-ui, sans-serif",
               fontStyle: "italic",
-              fontSize: "clamp(13px, 1.4vw, 17px)",
+              fontSize: 16,
               color: "rgba(0,0,0,0.5)",
               margin: 0,
             }}
