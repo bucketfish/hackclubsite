@@ -95,7 +95,7 @@ function SlackStatBadge({
       {iconContent()}
       <span
         style={{
-          fontFamily: "'Phantom Sans', sans-serif",
+          fontFamily: "'Phantom Sans', system-ui, sans-serif",
           fontSize: 20,
           color: "#000000",
           fontWeight: "normal",
@@ -203,7 +203,7 @@ export function JoiningSection() {
         {/* Sub-headline */}
         <p
           style={{
-            fontFamily: "'Phantom Sans', sans-serif",
+            fontFamily: "'Phantom Sans', system-ui, sans-serif",
             fontSize: 20,
             color: "#000000",
             margin: "0 0 48px",
@@ -303,7 +303,7 @@ export function JoiningSection() {
               {/* Body text */}
               <p
                 style={{
-                  fontFamily: "'Phantom Sans', sans-serif",
+                  fontFamily: "'Phantom Sans', system-ui, sans-serif",
                   fontSize: 20,
                   color: "#ffffff",
                   margin: 0,
@@ -314,7 +314,7 @@ export function JoiningSection() {
               </p>
               <p
                 style={{
-                  fontFamily: "'Phantom Sans', sans-serif",
+                  fontFamily: "'Phantom Sans', system-ui, sans-serif",
                   fontSize: 20,
                   color: "#ffffff",
                   margin: "1em 0 0",
@@ -330,13 +330,13 @@ export function JoiningSection() {
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  paddingLeft: 32,
-                  paddingRight: 32,
-                  height: 52,
+                  paddingLeft: 20,
+                  paddingRight: 20,
+                  height: 44,
                   background: "#ec3750",
                   color: "#ffffff",
                   borderRadius: 32,
-                  fontFamily: "'Phantom Sans', sans-serif",
+                  fontFamily: "'Phantom Sans', system-ui, sans-serif",
                   fontSize: 20,
                   fontWeight: "normal",
                   textDecoration: "none",
@@ -344,8 +344,9 @@ export function JoiningSection() {
                   cursor: "pointer",
                   marginTop: 16,
                 }}
+              className="cta-btn"
               >
-                Join the Slack &rarr;
+                Join the Slack <span className="btn-arrow">→</span>
               </a>
             </div>
 
@@ -444,10 +445,10 @@ export function JoiningSection() {
               </div>
               {/* Body text — constrained to leave room for right image */}
               <div className="joining-card2-body" style={{ maxWidth: "calc(100% - 340px)" }}>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
                 Got an idea for a hackathon, club, or event? HCB gives your team the financial tools to accept donations, manage money, and operate under a real 501(c)(3) umbrella &mdash; no paperwork nightmare.
               </p>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: "1em 0 0", lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#ffffff", margin: "1em 0 0", lineHeight: 1.2 }}>
                 Already used by 700+ student teams running world-class events
               </p>
               </div>
@@ -455,13 +456,14 @@ export function JoiningSection() {
                 href="#"
                 style={{
                   display: "inline-flex", alignItems: "center", justifyContent: "center",
-                  paddingLeft: 32, paddingRight: 32, height: 52,
+                  paddingLeft: 20, paddingRight: 20, height: 44,
                   background: "#ec3750", color: "#ffffff", borderRadius: 32,
-                  fontFamily: "'Phantom Sans', sans-serif", fontSize: 20,
+                  fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20,
                   fontWeight: "normal", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", marginTop: 16,
                 }}
+              className="cta-btn"
               >
-                Start fundraising &rarr;
+                Start fundraising <span className="btn-arrow">→</span>
               </a>
             </div>
           </div>
@@ -488,23 +490,24 @@ export function JoiningSection() {
                   1,500+ in-person clubs
                 </h3>
               </div>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
                 There are Hack Clubs at high schools all over the world. Each one is a place where you build real projects from day one &mdash; no boring lectures, no prerequisites.
               </p>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: "1em 0 0", lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#ffffff", margin: "1em 0 0", lineHeight: 1.2 }}>
                 Find one near you, or start your own and we&rsquo;ll help you get it off the ground.
               </p>
               <a
                 href="#"
                 style={{
                   display: "inline-flex", alignItems: "center", justifyContent: "center",
-                  paddingLeft: 32, paddingRight: 32, height: 52,
+                  paddingLeft: 20, paddingRight: 20, height: 44,
                   background: "#ec3750", color: "#ffffff", borderRadius: 32,
-                  fontFamily: "'Phantom Sans', sans-serif", fontSize: 20,
+                  fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20,
                   fontWeight: "normal", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", marginTop: 16,
                 }}
+              className="cta-btn"
               >
-                Start or find a club &rarr;
+                Start or find a club <span className="btn-arrow">→</span>
               </a>
             </div>
           </div>
@@ -531,20 +534,21 @@ export function JoiningSection() {
                   Free stuff, just for joining
                 </h3>
               </div>
-              <p style={{ fontFamily: "'Phantom Sans', sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
+              <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#ffffff", margin: 0, lineHeight: 1.2 }}>
                 GitHub Education, Brilliant Premium, CodeCrafters membership, and a bunch more &mdash; all unlocked just by being part of Hack Club. No catch, no cost.
               </p>
               <a
                 href="#"
                 style={{
                   display: "inline-flex", alignItems: "center", justifyContent: "center",
-                  paddingLeft: 32, paddingRight: 32, height: 52,
+                  paddingLeft: 20, paddingRight: 20, height: 44,
                   background: "#ec3750", color: "#ffffff", borderRadius: 32,
-                  fontFamily: "'Phantom Sans', sans-serif", fontSize: 20,
+                  fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20,
                   fontWeight: "normal", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", marginTop: 16,
                 }}
+              className="cta-btn"
               >
-                See all perks &rarr;
+                See all perks <span className="btn-arrow">→</span>
               </a>
             </div>
           </div>

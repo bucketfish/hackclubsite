@@ -105,7 +105,7 @@ export function DonorsSection() {
       {/* Subtext — "free for every teenager" */}
       <p
         style={{
-          fontFamily: "'Phantom Sans', sans-serif",
+          fontFamily: "'Phantom Sans', system-ui, sans-serif",
           fontSize: 20,
           fontWeight: "normal",
           color: "#000000",
@@ -268,7 +268,7 @@ export function DonorsSection() {
       {/* Subtext block with red spans */}
       <div
         style={{
-          fontFamily: "'Phantom Sans', sans-serif",
+          fontFamily: "'Phantom Sans', system-ui, sans-serif",
           fontSize: 20,
           color: "#000000",
           margin: "0 auto 36px",
@@ -279,18 +279,18 @@ export function DonorsSection() {
       >
         <p style={{ margin: "0 0 0" }}>
           {"Hack Club is a 501(c)(3) nonprofit. Our finances are fully open — anyone can "}
-          <span style={{ color: "#ee404e" }}>see exactly how money is spent.</span>
+          <a href="https://hcb.hackclub.com/hq" target="_blank" rel="noopener noreferrer" style={{ color: "#ee404e", textDecoration: "underline" }}>see exactly how money is spent.</a>
         </p>
         <p style={{ margin: "0.75em 0 0" }}>
           {"If you believe in what we're building, "}
-          <span style={{ color: "#ee404e" }}>{"we'd love your support."}</span>
+          <a href="/donate" style={{ color: "#ee404e", textDecoration: "underline" }}>{"we'd love your support."}</a>
         </p>
       </div>
 
       {/* CTA Button */}
       <a
         href="#"
-        className="cta-btn"
+        className="cta-btn dark-btn"
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -301,7 +301,7 @@ export function DonorsSection() {
           height: 48,
           paddingLeft: 32,
           paddingRight: 32,
-          fontFamily: "'Phantom Sans', sans-serif",
+          fontFamily: "'Phantom Sans', system-ui, sans-serif",
           fontSize: 20,
           fontWeight: "normal",
           textDecoration: "none",
@@ -312,7 +312,7 @@ export function DonorsSection() {
           marginBottom: 80,
         }}
       >
-        {"Learn more & donate "}<span className="btn-arrow">→</span>
+        Learn more &amp; donate <span className="btn-arrow">→</span>
       </a>
 
       <style>{`

@@ -278,6 +278,7 @@ function EventCard({ program }: { program: AirtableProgram }) {
 export function EventsSection() {
   const [cards, setCards] = useState<AirtableProgram[] | null>(null);
 
+
   useEffect(() => {
     fetch("/api/programs")
       .then((r) => r.json())
@@ -330,6 +331,7 @@ export function EventsSection() {
       />
 
       {/* Magazine background — flipped, tucked behind top wave, extends down */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={assets.magazineBg}
@@ -442,7 +444,7 @@ export function EventsSection() {
         </p>
         <a
           href="/programs"
-          className="cta-btn"
+          className="cta-btn dark-btn"
           style={{
             display: "inline-flex",
             alignItems: "center",
