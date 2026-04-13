@@ -63,7 +63,6 @@ export async function POST(req: NextRequest) {
     bgColor?: string;
     textColor?: string;
     accentColor?: string;
-    status?: string;
     clearLogo?: boolean;
     clearBg?: boolean;
     setLogoUrl?: string;
@@ -75,7 +74,6 @@ export async function POST(req: NextRequest) {
     buttonBorderWidth?: number;
     buttonBorderColor?: string;
     slackChannel?: string;
-    slackUrl?: string;
     projectTypes?: string[];
     format?: string | null;
     inPersonStart?: string | null;
@@ -95,7 +93,6 @@ export async function POST(req: NextRequest) {
   if (body.textColor !== undefined) fields["Text Color"] = body.textColor;
   if (body.accentColor !== undefined) fields["Accent Color"] = body.accentColor;
   if (body.bgType !== undefined) fields["BG Type"] = body.bgType;
-  if (body.status !== undefined) fields["Status"] = body.status;
   if (body.clearLogo) fields["Logo"] = [];
   if (body.clearBg) fields["BG Image"] = [];
   if (body.setLogoUrl) fields["Logo"] = [{ url: body.setLogoUrl, filename: body.setLogoUrl.split("/").pop() || "logo" }];
@@ -107,7 +104,6 @@ export async function POST(req: NextRequest) {
   if (body.buttonBorderWidth !== undefined) fields["Button Border Width"] = body.buttonBorderWidth;
   if (body.buttonBorderColor !== undefined) fields["Button Border Color"] = body.buttonBorderColor;
   if (body.slackChannel !== undefined) fields["Slack Channel"] = body.slackChannel;
-  if (body.slackUrl !== undefined) fields["Slack URL"] = body.slackUrl;
   if (body.projectTypes !== undefined) fields["Project Types"] = body.projectTypes;
   if (body.format !== undefined) fields["Format"] = body.format;
   if (body.inPersonStart !== undefined) fields["In-Person Start"] = body.inPersonStart;

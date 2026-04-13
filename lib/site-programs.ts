@@ -16,7 +16,6 @@ export interface SiteProgram {
   logoUrl: string | null;
   logoSize: number;
   bgImageUrl: string | null;
-  status: string | null;
   // Button
   buttonColor: string;
   buttonTextColor: string;
@@ -25,7 +24,6 @@ export interface SiteProgram {
   buttonBorderColor: string;
   // Metadata
   slackChannel: string | null;
-  slackUrl: string | null;
   projectTypes: ProjectType[];
   format: ProgramFormat | null;
   inPersonStart: string | null;  // ISO date YYYY-MM-DD
@@ -43,7 +41,6 @@ type RawRecord = {
     "Text Color"?: string;
     "Accent Color"?: string;
     "BG Type"?: string;
-    Status?: string;
     Logo?: { id?: string; url: string; filename: string }[];
     "BG Image"?: { id?: string; url: string; filename: string }[];
     "Logo Size"?: number;
@@ -53,7 +50,6 @@ type RawRecord = {
     "Button Border Width"?: number;
     "Button Border Color"?: string;
     "Slack Channel"?: string;
-    "Slack URL"?: string;
     "Project Types"?: { name: string }[] | string[];
     Format?: { name: string } | string;
     "In-Person Start"?: string;
@@ -90,14 +86,12 @@ export function parseRecord(r: RawRecord): SiteProgram {
     logoUrl: fields.Logo?.[0]?.url ?? null,
     logoSize: fields["Logo Size"] ?? 48,
     bgImageUrl: fields["BG Image"]?.[0]?.url ?? null,
-    status: fields.Status ?? null,
     buttonColor: fields["Button Color"] ?? "#ec3750",
     buttonTextColor: fields["Button Text Color"] ?? "#ffffff",
     buttonBorderRadius: fields["Button Border Radius"] ?? 44,
     buttonBorderWidth: fields["Button Border Width"] ?? 0,
     buttonBorderColor: fields["Button Border Color"] ?? "#17171d",
     slackChannel: fields["Slack Channel"] ?? null,
-    slackUrl: fields["Slack URL"] ?? null,
     projectTypes,
     format: format as ProgramFormat | null,
     inPersonStart: fields["In-Person Start"] ?? null,
@@ -119,10 +113,10 @@ export function siteAuthHeaders(key: string) {
 }
 
 export const SITE_FIELDS = [
-  "Name", "Description", "Card BG Color", "Text Color", "Accent Color", "BG Type", "Status",
+  "Name", "Description", "Card BG Color", "Text Color", "Accent Color", "BG Type",
   "Logo", "BG Image", "Logo Size",
   "Button Color", "Button Text Color", "Button Border Radius", "Button Border Width", "Button Border Color",
-  "Slack Channel", "Slack URL",
+  "Slack Channel",
   "Project Types", "Format",
   "In-Person Start", "In-Person End", "In-Person Location", "Additional Requirements",
 ];

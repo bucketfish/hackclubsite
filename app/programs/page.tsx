@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Navbar } from "../../components/Navbar";
 import { assets } from "../../components/assets";
 import type { AirtableProgram } from "../api/programs/route";
@@ -15,6 +15,7 @@ function parseLocalDate(iso: string) {
 
 // ── Program card — matches Figma design ──────────────────────────────────────
 function ProgramCard({ program }: { program: AirtableProgram }) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const now = new Date();
   const isEnded = parseLocalDate(program.endDate) < now;
   const isDraft = parseLocalDate(program.startDate) > now;
@@ -26,14 +27,14 @@ function ProgramCard({ program }: { program: AirtableProgram }) {
   const logoUrl = s?.logoUrl ?? null;
   const logoSize = s?.logoSize ?? 48;
   const bgImageUrl = s?.bgType === "image" ? (s?.bgImageUrl ?? null) : null;
-  const buttonText = isEnded ? "See the site →" : "Start now →";
+  const buttonLabel = isEnded ? "See the site" : "Start now";
   const buttonColor = s?.buttonColor ?? "#ec3750";
   const buttonTextColor = s?.buttonTextColor ?? "#ffffff";
   const buttonRadius = s?.buttonBorderRadius ?? 44;
   const buttonBorderWidth = s?.buttonBorderWidth ?? 0;
   const buttonBorderColor = s?.buttonBorderColor ?? "#17171d";
   const slackChannel = s?.slackChannel ?? null;
-  const slackUrl = s?.slackUrl ?? (slackChannel ? `https://hackclub.slack.com/channels/${slackChannel.replace(/^#/, "")}` : null);
+  const slackUrl = slackChannel ? `https://hackclub.slack.com/channels/${slackChannel.replace(/^#/, "")}` : null;
   const projectTypes = s?.projectTypes ?? [];
   const format = s?.format ?? null;
   const description = s?.description ?? null;
@@ -53,7 +54,28 @@ function ProgramCard({ program }: { program: AirtableProgram }) {
   if (additionalRequirements) metaLines.push(additionalRequirements);
 
   return (
-    <div style={{ position: "relative" }}>
+    <div
+      ref={wrapperRef}
+      onMouseMove={(e) => {
+        const el = wrapperRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const dx = (e.clientX - rect.left) / rect.width - 0.5;
+        const dy = (e.clientY - rect.top) / rect.height - 0.5;
+        el.style.transform = `perspective(900px) scale(1.012) rotateY(${dx * 4}deg) rotateX(${-dy * 3}deg)`;
+      }}
+      onMouseLeave={() => {
+        const el = wrapperRef.current;
+        if (!el) return;
+        el.style.transition = "transform 0.4s ease";
+        el.style.transform = "perspective(900px) scale(1) rotateY(0deg) rotateX(0deg)";
+        setTimeout(() => { if (wrapperRef.current) wrapperRef.current.style.transition = "transform 0.06s ease"; }, 400);
+      }}
+      onMouseEnter={() => {
+        if (wrapperRef.current) wrapperRef.current.style.transition = "transform 0.06s ease";
+      }}
+      style={{ position: "relative", transition: "transform 0.06s ease", willChange: "transform" }}
+    >
       <div
         style={{
           position: "relative",
@@ -81,21 +103,21 @@ function ProgramCard({ program }: { program: AirtableProgram }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={logoUrl} alt={program.name} style={{ height: logoSize, width: "auto", maxWidth: "100%", objectFit: "contain", marginBottom: 12, position: "relative", zIndex: 1, alignSelf: "center" }} />
         ) : (
-          <h2 style={{ position: "relative", zIndex: 1, fontFamily: "'Zarathustra', serif", fontSize: "clamp(28px, 3vw, 40px)", fontWeight: "normal", color: textColor, margin: "0 0 8px", lineHeight: 1, textAlign: "center", width: "100%" }}>
+          <h2 style={{ position: "relative", zIndex: 1, fontFamily: "'Zarathustra', serif", fontSize: 40, fontWeight: "normal", color: textColor, margin: "0 0 8px", lineHeight: 1, textAlign: "center", width: "100%" }}>
             {program.name}
           </h2>
         )}
 
         {/* Description */}
         {description && (
-          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.6vw, 20px)", color: textColor, opacity: 0.9, margin: "0 0 4px", lineHeight: 1.2 }}>
+          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: textColor, opacity: 0.9, margin: "0 0 4px", lineHeight: 1.2 }}>
             {description}
           </p>
         )}
 
         {/* Italic metadata */}
         {metaLines.length > 0 && (
-          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontStyle: "italic", fontSize: "clamp(15px, 1.6vw, 20px)", color: textColor, opacity: 0.55, margin: "0 0 4px", lineHeight: 1.2 }}>
+          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontStyle: "italic", fontSize: 20, color: textColor, opacity: 0.55, margin: "0 0 4px", lineHeight: 1.2 }}>
             {metaLines.map((line, i) => (
               <span key={i}>{line}{i < metaLines.length - 1 && <br />}</span>
             ))}
@@ -111,17 +133,18 @@ function ProgramCard({ program }: { program: AirtableProgram }) {
             href={program.websiteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ position: "relative", zIndex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", paddingTop: 6, paddingBottom: 6, paddingLeft: 20, paddingRight: 20, background: buttonColor, borderRadius: buttonRadius, border: `${buttonBorderWidth}px solid ${buttonBorderColor}`, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontWeight: "bold", fontSize: "clamp(15px, 1.6vw, 20px)", color: buttonTextColor, textDecoration: "none", whiteSpace: "nowrap", marginBottom: slackChannel ? 6 : 0 }}
+            className="cta-btn"
+            style={{ position: "relative", zIndex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", paddingTop: 6, paddingBottom: 6, paddingLeft: 20, paddingRight: 20, background: buttonColor, borderRadius: buttonRadius, border: `${buttonBorderWidth}px solid ${buttonBorderColor}`, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontWeight: "bold", fontSize: 20, color: buttonTextColor, textDecoration: "none", whiteSpace: "nowrap", marginBottom: slackChannel ? 6 : 0 }}
             onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
             onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
           >
-            {buttonText}
+            {buttonLabel}<span className="btn-arrow">→</span>
           </a>
         )}
 
         {/* Slack channel */}
         {slackChannel && (
-          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontStyle: "italic", fontSize: "clamp(13px, 1.2vw, 16px)", color: textColor, margin: 0, lineHeight: 1.2, paddingRight: 110 }}>
+          <p style={{ position: "relative", zIndex: 1, fontFamily: "'Phantom Sans', system-ui, sans-serif", fontStyle: "italic", fontSize: 16, color: textColor, margin: 0, lineHeight: 1.2, paddingRight: 110 }}>
             Join the discussion in{" "}
             <a href={slackUrl ?? "#"} target="_blank" rel="noopener noreferrer" style={{ color: accentColor, textDecoration: "none", display: "inline-block", whiteSpace: "nowrap" }}>
               #{slackChannel.replace(/^#/, "")}
@@ -131,7 +154,7 @@ function ProgramCard({ program }: { program: AirtableProgram }) {
 
         {/* Badge */}
         <div style={{ position: "absolute", bottom: 0, right: 0, height: 36, width: 130, background: badgeEnded ? "#e0e6ed" : "#ec3750", borderTopLeftRadius: 8, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <span style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontWeight: "bold", fontSize: "clamp(13px, 1.2vw, 16px)", color: badgeEnded ? "#17171d" : "#ffffff", whiteSpace: "nowrap" }}>
+          <span style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontWeight: "bold", fontSize: 16, color: badgeEnded ? "#17171d" : "#ffffff", whiteSpace: "nowrap" }}>
             {badgeLabel}
           </span>
         </div>
@@ -170,11 +193,12 @@ function PillDropdown({ label, active, onClear, children }: { label: string; act
     <div ref={ref} style={{ position: "relative", display: "inline-block" }}>
       <button
         onClick={() => setOpen((o) => !o)}
+        className="filter-pill"
         style={{
           display: "inline-flex", alignItems: "center", gap: 8, height: 40, paddingLeft: active ? 8 : 16, paddingRight: 16,
           borderRadius: 9999, border: "2.5px solid #ec3750",
           background: "transparent",
-          fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)",
+          fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20,
           color: active ? "#ec3750" : "#17171d", cursor: "pointer", whiteSpace: "nowrap", outline: "none",
         }}
       >
@@ -200,7 +224,7 @@ function PillDropdown({ label, active, onClear, children }: { label: string; act
 
 function CheckItem({ label, checked, onToggle }: { label: string; checked: boolean; onToggle: () => void }) {
   return (
-    <label onClick={onToggle} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#17171d", userSelect: "none" }}>
+    <label onClick={onToggle} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#17171d", userSelect: "none" }}>
       <span style={{ width: 20, height: 20, borderRadius: 6, border: "2.5px solid #ec3750", background: checked ? "#ec3750" : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}>
         {checked && <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </span>
@@ -226,6 +250,17 @@ export default function ProgramsPage() {
   const [error, setError] = useState<string | null>(null);
   const sortRef = useRef<HTMLDivElement>(null);
   const [sortOpen, setSortOpen] = useState(false);
+  const magazineBgRef = useRef<HTMLImageElement>(null);
+
+  const onScroll = useCallback(() => {
+    const y = window.scrollY;
+    if (magazineBgRef.current) magazineBgRef.current.style.transform = `scaleY(-1) translateY(-${y * 0.5}px)`;
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [onScroll]);
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
@@ -287,25 +322,32 @@ export default function ProgramsPage() {
         @media (max-width: 700px) { .programs-grid { grid-template-columns: 1fr !important; } }
         input[data-programs-search]::placeholder { opacity: 0.5; }
         input[data-programs-search] { outline: none; }
+        .cta-btn .btn-arrow { display: inline-block; transition: transform 0.2s ease; }
+        .cta-btn:hover .btn-arrow { transform: translateX(5px); }
+        .filter-pill { transition: background 0.15s, color 0.15s; }
+        .filter-pill:hover { background: rgba(236,55,80,0.08) !important; }
+        .sort-pill { transition: filter 0.15s; }
+        .sort-pill:hover { filter: brightness(0.88); }
       `}</style>
 
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(236,55,80,0.18) 0%, rgba(236,55,80,0.04) 20%, rgba(255,255,255,0) 40%)", pointerEvents: "none", zIndex: 0 }} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={assets.bgFade} alt="" style={{ position: "absolute", top: -12, left: -1, width: "101%", height: "auto", opacity: 0.55, pointerEvents: "none", zIndex: 0, transform: "scaleY(-1)" }} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={assets.magazineBg} alt="" style={{ position: "absolute", top: -200, left: 0, width: "100%", height: "auto", transform: "scaleY(-1)", opacity: 0.15, pointerEvents: "none", zIndex: 0 }} />
+      <img ref={magazineBgRef} src={assets.magazineBg} alt="" style={{ position: "absolute", top: -60, left: 0, width: "100%", height: "auto", transform: "scaleY(-1)", opacity: 0.15, pointerEvents: "none", zIndex: 0 }} />
 
       <div style={{ position: "relative", zIndex: 50 }}><Navbar /></div>
 
       <div style={{ position: "relative", zIndex: 10, paddingTop: "clamp(100px, 14vh, 140px)", paddingBottom: 80, paddingLeft: "clamp(24px, 14.29%, 220px)", paddingRight: "clamp(24px, 14.29%, 220px)" }}>
-        <h1 style={{ fontFamily: "'Zarathustra', serif", fontSize: "clamp(32px, 4.5vw, 60px)", fontWeight: "normal", lineHeight: 0.92, color: "#17171d", textAlign: "center", margin: "40px 0 16px" }}>
+        <h1 style={{ fontFamily: "'Zarathustra', serif", fontSize: 60, fontWeight: "normal", lineHeight: 0.92, color: "#17171d", textAlign: "center", margin: "40px 0 16px" }}>
           Programs @ Hack Club
         </h1>
         <div style={{ textAlign: "center", marginBottom: 40 }}>
-          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.6vw, 22px)", color: "#17171d", margin: "0 0 4px" }}>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#17171d", margin: "0 0 4px" }}>
             Every event below is free and open to any teen, over the world. Yes, you can go!
           </p>
-          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.6vw, 22px)", color: "#17171d", margin: 0 }}>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#17171d", margin: 0 }}>
             (Check out our program documentary videos{" "}
             <a href="#" style={{ color: "#ec3750", textDecoration: "none" }}>on Youtube→</a>)
           </p>
@@ -316,7 +358,7 @@ export default function ProgramsPage() {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17171d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.4, marginRight: 12 }}>
             <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
-          <input data-programs-search type="text" placeholder="Search for your next adventure..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ flex: 1, background: "transparent", border: "none", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 22px)", color: "#17171d" }} />
+          <input data-programs-search type="text" placeholder="Search for your next adventure..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ flex: 1, background: "transparent", border: "none", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#17171d" }} />
         </div>
 
         {/* Filters */}
@@ -325,7 +367,8 @@ export default function ProgramsPage() {
           <div ref={sortRef} style={{ position: "relative", display: "inline-block" }}>
             <button
               onClick={() => setSortOpen((o) => !o)}
-              style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 40, paddingLeft: 16, paddingRight: 16, borderRadius: 9999, border: "2.5px solid #ec3750", background: "#ec3750", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#fff", cursor: "pointer", whiteSpace: "nowrap", outline: "none" }}
+              className="sort-pill"
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 40, paddingLeft: 16, paddingRight: 16, borderRadius: 9999, border: "2.5px solid #ec3750", background: "#ec3750", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#fff", cursor: "pointer", whiteSpace: "nowrap", outline: "none" }}
             >
               Sort by | {SORT_LABELS[sort]}
               <Chevron color="#fff" />
@@ -333,7 +376,7 @@ export default function ProgramsPage() {
             {sortOpen && (
               <div style={{ position: "absolute", top: "calc(100% + 8px)", left: 0, background: "#fff", border: "3px solid #ec3750", borderRadius: 16, padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8, zIndex: 100, minWidth: 220, boxShadow: "0 4px 16px rgba(0,0,0,0.12)" }}>
                 {(Object.keys(SORT_LABELS) as SortOption[]).map((k) => (
-                  <button key={k} onClick={() => { setSort(k); setSortOpen(false); }} style={{ background: sort === k ? "#ec3750" : "transparent", border: "none", borderRadius: 8, padding: "8px 12px", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: sort === k ? "#fff" : "#17171d", cursor: "pointer", textAlign: "left" }}>
+                  <button key={k} onClick={() => { setSort(k); setSortOpen(false); }} style={{ background: sort === k ? "#ec3750" : "transparent", border: "none", borderRadius: 8, padding: "8px 12px", fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: sort === k ? "#fff" : "#17171d", cursor: "pointer", textAlign: "left" }}>
                     {SORT_LABELS[k]}
                   </button>
                 ))}
@@ -372,19 +415,18 @@ export default function ProgramsPage() {
         </div>
 
         {programs !== null && sorted.length === 0 && (
-          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#17171d", opacity: 0.5, textAlign: "center", marginTop: 40 }}>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#17171d", opacity: 0.5, textAlign: "center", marginTop: 40 }}>
             No programs found{search ? ` matching "${search}"` : ""}.
           </p>
         )}
 
         {/* Footer */}
         <div style={{ marginTop: 80, display: "flex", flexDirection: "column", gap: 8, textAlign: "center" }}>
-          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#17171d", opacity: 0.55, margin: 0 }}>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#17171d", opacity: 0.55, margin: 0 }}>
             Looking for more? Our community plans and ideates in the{" "}<a href="https://slack.hackclub.com" target="_blank" rel="noopener noreferrer" style={{ color: "#ec3750", textDecoration: "none" }}>Slack</a>, where new events are being announced all the time.
           </p>
-          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: "clamp(15px, 1.5vw, 20px)", color: "#17171d", opacity: 0.55, margin: 0 }}>
-            Trying to edit an event?{" "}
-            <a href="/programs/edit" style={{ color: "#ec3750", textDecoration: "none" }}>Find that here.</a>
+          <p style={{ fontFamily: "'Phantom Sans', system-ui, sans-serif", fontSize: 20, color: "#17171d", opacity: 0.55, margin: 0 }}>
+            You can also <a href="/programs/edit" style={{ color: "#ec3750", textDecoration: "none" }}>edit an event here</a>.
           </p>
         </div>
       </div>

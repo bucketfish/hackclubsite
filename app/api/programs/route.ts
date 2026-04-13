@@ -11,8 +11,6 @@ export interface AirtableProgram {
   name: string;
   startDate: string;
   endDate: string;
-  iconUrl: string | null;
-  hcb: string | null;
   websiteUrl: string | null;
   site: SiteProgram | null;
 }
@@ -31,8 +29,6 @@ export async function GET() {
   params.append("fields[]", "Name");
   params.append("fields[]", "Start Date");
   params.append("fields[]", "End Date");
-  params.append("fields[]", "Icon – CDN Link");
-  params.append("fields[]", "HCB");
   params.append("fields[]", "Website URL");
   params.append("sort[0][field]", "End Date");
   params.append("sort[0][direction]", "asc");
@@ -80,8 +76,6 @@ export async function GET() {
         name,
         startDate: r.fields["Start Date"],
         endDate: r.fields["End Date"],
-        iconUrl: r.fields["Icon – CDN Link"] ?? null,
-        hcb: r.fields["HCB"] ?? null,
         websiteUrl: r.fields["Website URL"] ?? null,
         site: s,
       };
